@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Despesas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Controle de Despesas</h1>
+    <label>Mês
+      <input type="month" id="mes">
+    </label>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card receita">
+        <span>Receitas</span>
+        <strong id="total-receitas">R$ 0,00</strong>
+      </div>
+      <div class="card despesa">
+        <span>Despesas</span>
+        <strong id="total-despesas">R$ 0,00</strong>
+      </div>
+      <div class="card saldo">
+        <span>Saldo</span>
+        <strong id="saldo">R$ 0,00</strong>
+      </div>
+    </section>
+
+    <div class="colunas">
+      <section class="painel">
+        <h2 id="titulo-form">Nova transação</h2>
+        <form id="form-transacao">
+          <label>Descrição
+            <input type="text" id="descricao" maxlength="200" required>
+          </label>
+          <label>Valor (R$)
+            <input type="number" id="valor" step="0.01" min="0.01" required>
+          </label>
+          <label>Data
+            <input type="date" id="data" required>
+          </label>
+          <label>Tipo
+            <select id="tipo">
+              <option value="despesa">Despesa</option>
+              <option value="receita">Receita</option>
+            </select>
+          </label>
+          <label>Categoria
+            <select id="categoria" required></select>
+          </label>
+          <div class="botoes">
+            <button type="submit" id="btn-salvar">Salvar</button>
+            <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar</button>
+          </div>
+        </form>
+        <p id="mensagem" class="mensagem" role="alert"></p>
+      </section>
+
+      <section class="painel">
+        <h2>Nova categoria</h2>
+        <form id="form-categoria" class="linha">
+          <input type="text" id="nome-categoria" maxlength="50" placeholder="Ex: Transporte" required>
+          <button type="submit">Adicionar</button>
+        </form>
+
+        <h2>Despesas por categoria</h2>
+        <ul id="lista-categorias" class="lista-resumo"></ul>
+      </section>
+    </div>
+
+    <section class="painel">
+      <div class="topo-tabela">
+        <h2>Transações do mês</h2>
+        <div class="filtros">
+          <select id="filtro-tipo">
+            <option value="">Todos os tipos</option>
+            <option value="despesa">Despesas</option>
+            <option value="receita">Receitas</option>
+          </select>
+          <select id="filtro-categoria"></select>
+        </div>
+      </div>
+
+      <div class="tabela-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Tipo</th>
+              <th class="direita">Valor</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
