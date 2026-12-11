@@ -33,3 +33,29 @@ class ResumoMensal(BaseModel):
     total_despesas: float
     saldo: float
     despesas_por_categoria: list[GastoCategoria]
+
+class MetaCreate(BaseModel):
+    categoria_id: int
+    valor: float = Field(gt=0)
+
+
+class MetaOut(MetaCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+
+class StatusMeta(BaseModel):
+    meta_id: int
+    categoria_id: int
+    categoria: str
+    meta: float
+    gasto: float
+    percentual: float
+    estourou: bool
+
+
+class EvolucaoMes(BaseModel):
+    ano: int
+    mes: int
+    receitas: float
+    despesas: float
