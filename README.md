@@ -1,19 +1,47 @@
 # Controle de Despesas
 
-API para controle de receitas e despesas pessoais, feita com Python e FastAPI, com interface web.
+Aplicação web para controle de receitas e despesas pessoais, com API em Python (FastAPI) e interface em HTML, CSS e JavaScript.
 
 ![Tela principal](docs/tela-principal.png)
 
 ## Funcionalidades
 
-- Cadastro e listagem de categorias
-- Cadastro, listagem, edição e exclusão de transações (receitas e despesas)
+- Cadastro de categorias e de transações (receitas e despesas), com edição e exclusão
 - Filtros de transações por período, categoria e tipo
-- Resumo mensal com total de receitas, total de despesas, saldo e gastos por categoria
-- Interface web com formulário, tabela de transações e cards de resumo
-- Validação dos dados de entrada (por exemplo, valores negativos são recusados)
+- Resumo mensal com total de receitas, despesas, saldo e gastos por categoria
+- Gráficos de gastos por categoria e de evolução de receitas e despesas no ano
+- Metas mensais de gasto por categoria, com alerta quando o gasto chega perto do limite ou o ultrapassa
+- Importação de extrato em CSV, com relatório das linhas que não puderam ser importadas
+- Validação dos dados de entrada
 - Testes automatizados com banco de dados em memória
-- Documentação interativa gerada automaticamente
+- Documentação interativa da API gerada automaticamente
+
+## Gráficos
+
+![Gráficos](docs/graficos.png)
+
+Gráfico de rosca com os gastos por categoria no mês selecionado e gráfico de barras com receitas e despesas de cada mês do ano.
+
+## Metas de gasto e importação de extrato
+
+![Metas e importação de extrato](docs/metas-extratos.png)
+
+### Metas
+
+A barra de cada meta fica verde, amarela (a partir de 80% do limite) ou vermelha (limite ultrapassado).
+
+### Importação de extrato (CSV)
+
+Colunas obrigatórias: `data`, `descricao` e `valor`. Colunas opcionais: `tipo` (receita ou despesa) e `categoria`.
+
+- Aceita separador `,` ou `;`
+- Aceita datas em `AAAA-MM-DD` ou `DD/MM/AAAA`
+- Aceita valores como `1234.56` ou `1.234,56`
+- Sem a coluna `tipo`, valores negativos viram despesa e positivos viram receita
+- Categorias que ainda não existem são criadas automaticamente
+- Linhas com problema são ignoradas e listadas com o motivo
+
+Exemplo de arquivo: [`docs/exemplo-extrato.csv`](docs/exemplo-extrato.csv)
 
 ## Tecnologias
 
@@ -23,6 +51,7 @@ API para controle de receitas e despesas pessoais, feita com Python e FastAPI, c
 - SQLite
 - Pytest
 - HTML, CSS e JavaScript
+- Chart.js
 
 ## Como rodar
 
@@ -51,20 +80,41 @@ python -m pytest -v
 | POST | `/categorias/` | Cria uma categoria |
 | GET | `/categorias/` | Lista as categorias |
 | POST | `/transacoes/` | Cria uma transação |
+| POST | `/transacoes/importar` | Importa transações de um CSV |
 | GET | `/transacoes/` | Lista transações (filtros: `data_inicio`, `data_fim`, `categoria_id`, `tipo`) |
 | GET | `/transacoes/resumo` | Resumo do mês (parâmetros: `ano` e `mes`) |
 | GET | `/transacoes/{id}` | Busca uma transação |
 | PUT | `/transacoes/{id}` | Atualiza uma transação |
 | DELETE | `/transacoes/{id}` | Exclui uma transação |
+| PUT | `/metas/` | Cria ou atualiza a meta de uma categoria |
+| GET | `/metas/` | Lista as metas |
+| GET | `/metas/status` | Gasto x meta no mês (parâmetros: `ano` e `mes`) |
+| DELETE | `/metas/{id}` | Remove uma meta |
+| GET | `/relatorios/evolucao` | Receitas e despesas por mês no ano (parâmetro: `ano`) |
 
 ## Estrutura do projeto
 
 ```
 ├── app/
-│   ├── main.py          # criação da API
+│   ├── main.py          # criação da API e entrega do front-end
 │   ├── database.py      # conexão com o banco
 │   ├── models.py        # tabelas
 │   ├── schemas.py       # validação dos dados
 │   ├── crud.py          # operações no banco
+│   ├── importacao.py    # leitura e validação do CSV
 │   └── routes/          # rotas da API
-├── frontend/            # interface web
+├── frontend/            # interface web (HTML, CSS e JS)
+├── tests/               # testes automatizados
+├── docs/                # imagens e CSV de exemplo
+├── pytest.ini
+├── requirements.txt
+└── README.md
+```
+
+## Próximos passos
+
+- Deploy online
+- Detectar transações duplicadas na importação
+- Usar `Decimal` para valores monetários
+- Login de usuários
+- Editar e excluir categorias
