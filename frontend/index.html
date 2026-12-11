@@ -72,6 +72,29 @@
       </section>
     </div>
 
+    <div class="colunas">
+      <section class="painel">
+        <h2>Gastos por categoria</h2>
+        <div class="grafico"><canvas id="grafico-categorias"></canvas></div>
+        <p id="grafico-categorias-vazio" class="vazio" hidden>Nenhuma despesa neste mês.</p>
+      </section>
+
+      <section class="painel">
+        <h2>Evolução no ano</h2>
+        <div class="grafico"><canvas id="grafico-evolucao"></canvas></div>
+      </section>
+    </div>
+
+    <section class="painel metas">
+      <h2>Metas mensais de gasto</h2>
+      <form id="form-meta" class="linha">
+        <select id="meta-categoria" required></select>
+        <input type="number" id="meta-valor" step="0.01" min="0.01" placeholder="Limite (R$)" required>
+        <button type="submit">Definir meta</button>
+      </form>
+      <ul id="lista-metas" class="lista-metas"></ul>
+    </section>
+
     <section class="painel">
       <div class="topo-tabela">
         <h2>Transações do mês</h2>
@@ -103,6 +126,9 @@
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="graficos.js"></script>
+  <script src="metas.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

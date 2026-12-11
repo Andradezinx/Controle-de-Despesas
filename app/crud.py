@@ -107,3 +107,87 @@ def resumo_mensal(db: Session, ano: int, mes: int) -> dict:
             {"categoria": nome, "total": total} for nome, total in por_categoria
         ],
     }
+
+# ---------- Metas ----------
+def salvar_meta(db: Session, dados: schemas.MetaCreate) -> models.Meta:
+    meta = db.scalar(
+        select(models.Meta).where(models.Meta.categoria_id == dados.categoria_id)
+    )
+    if meta:
+        meta.valor = dados.valor
+    else:
+        meta = models.Meta(**dados.model_dump())
+        db.add(meta)
+    db.commit()
+    db.refresh(meta)
+    return meta
+
+
+def listar_metas(db: Session) -> list[models.Meta]:
+    return list(db.scalars(select(models.Meta)))
+
+
+def obter_meta(db: Session, meta_id: int) -> models.Meta | None:
+    return db.get(models.Meta, meta_id)
+
+
+def excluir_meta(db: Session, meta: models.Meta) -> None:
+    db.delete(meta)
+    db.commit()
+
+
+def status_metas(db: Session, ano: int, mes: int) -> list[dict]:
+    inicio = date(ano, mes, 1)
+    fim = date(ano + 1, 1, 1) if mes == 12 else date(ano, mes + 1, 1)
+
+    gastos = dict(
+        db.execute(
+            select(models.Transacao.categoria_id, func.sum(models.Transacao.valor))
+            .where(
+                models.Transacao.tipo == "despesa",
+                models.Transacao.data >= inicio,
+                models.Transacao.data < fim,
+            )
+            .group_by(models.Transacao.categoria_id)
+        ).all()
+    )
+
+    metas = db.execute(
+        select(models.Meta, models.Categoria.nome).join(
+            models.Categoria, models.Categoria.id == models.Meta.categoria_id
+        )
+    ).all()
+
+    resultado = []
+    for meta, nome in metas:
+        gasto = gastos.get(meta.categoria_id, 0.0)
+        resultado.append(
+            {
+                "meta_id": meta.id,
+                "categoria_id": meta.categoria_id,
+                "categoria": nome,
+                "meta": meta.valor,
+                "gasto": gasto,
+                "percentual": round(gasto / meta.valor * 100, 1),
+                "estourou": gasto > meta.valor,
+            }
+        )
+    return resultado
+
+
+# ---------- Relatórios ----------
+def evolucao_anual(db: Session, ano: int) -> list[dict]:
+    transacoes = db.execute(
+        select(models.Transacao.data, models.Transacao.tipo, models.Transacao.valor).where(
+            models.Transacao.data >= date(ano, 1, 1),
+            models.Transacao.data < date(ano + 1, 1, 1),
+        )
+    ).all()
+
+    meses = {
+        m: {"ano": ano, "mes": m, "receitas": 0.0, "despesas": 0.0} for m in range(1, 13)
+    }
+    for data, tipo, valor in transacoes:
+        chave = "receitas" if tipo == "receita" else "despesas"
+        meses[data.month][chave] += valor
+    return list(meses.values())

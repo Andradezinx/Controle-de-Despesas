@@ -83,6 +83,7 @@ async function carregarCategorias() {
   categorias = await api("/categorias/");
   preencherSelect(el("categoria"));
   preencherSelect(el("filtro-categoria"), "Todas as categorias");
+  preencherSelect(el("meta-categoria"));
 }
 
 // ---------- Resumo ----------
@@ -183,7 +184,12 @@ async function carregarTransacoes() {
 
 async function atualizarTela() {
   try {
-    await Promise.all([carregarResumo(), carregarTransacoes()]);
+    await Promise.all([
+      carregarResumo(),
+      carregarTransacoes(),
+      carregarGraficos(),
+      carregarMetas(),
+    ]);
   } catch (erro) {
     mostrarMensagem(erro.message);
   }

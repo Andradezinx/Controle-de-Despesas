@@ -26,3 +26,10 @@ class Transacao(Base):
     categoria_id: Mapped[int] = mapped_column(ForeignKey("categorias.id"))
 
     categoria: Mapped["Categoria"] = relationship(back_populates="transacoes")
+
+class Meta(Base):
+    __tablename__ = "metas"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    categoria_id: Mapped[int] = mapped_column(ForeignKey("categorias.id"), unique=True)
+    valor: Mapped[float]
