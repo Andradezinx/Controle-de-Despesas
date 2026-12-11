@@ -1,6 +1,8 @@
 # Controle de Despesas
 
-API para controle de receitas e despesas pessoais, feita com Python e FastAPI.
+API para controle de receitas e despesas pessoais, feita com Python e FastAPI, com interface web.
+
+![Tela principal](docs/tela-principal.png)
 
 ## Funcionalidades
 
@@ -8,6 +10,7 @@ API para controle de receitas e despesas pessoais, feita com Python e FastAPI.
 - Cadastro, listagem, edição e exclusão de transações (receitas e despesas)
 - Filtros de transações por período, categoria e tipo
 - Resumo mensal com total de receitas, total de despesas, saldo e gastos por categoria
+- Interface web com formulário, tabela de transações e cards de resumo
 - Validação dos dados de entrada (por exemplo, valores negativos são recusados)
 - Testes automatizados com banco de dados em memória
 - Documentação interativa gerada automaticamente
@@ -19,6 +22,7 @@ API para controle de receitas e despesas pessoais, feita com Python e FastAPI.
 - SQLAlchemy
 - SQLite
 - Pytest
+- HTML, CSS e JavaScript
 
 ## Como rodar
 
@@ -31,7 +35,8 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Acesse a documentação interativa em http://127.0.0.1:8000/docs
+- Interface web: http://127.0.0.1:8000
+- Documentação da API: http://127.0.0.1:8000/docs
 
 ## Como rodar os testes
 
@@ -62,18 +67,4 @@ python -m pytest -v
 │   ├── schemas.py       # validação dos dados
 │   ├── crud.py          # operações no banco
 │   └── routes/          # rotas da API
-├── tests/               # testes automatizados
-├── pytest.ini
-├── requirements.txt
-└── README.md
-```
-
-## Próximos passos
-
-- Interface web com formulário, tabela e cards de resumo
-- Gráficos de gastos por categoria e evolução mensal
-- Metas de gasto por categoria com alertas
-- Importação de extrato em CSV
-- Usar `Decimal` para valores monetários
-- Login de usuários
-- Deploy online
+├── frontend/            # interface web
