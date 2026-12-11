@@ -1,4 +1,6 @@
-from sqlalchemy import select
+from datetime import date
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import models, schemas
@@ -34,8 +36,23 @@ def criar_transacao(db: Session, dados: schemas.TransacaoCreate) -> models.Trans
     return transacao
 
 
-def listar_transacoes(db: Session) -> list[models.Transacao]:
-    return list(db.scalars(select(models.Transacao).order_by(models.Transacao.data.desc())))
+def listar_transacoes(
+    db: Session,
+    data_inicio: date | None = None,
+    data_fim: date | None = None,
+    categoria_id: int | None = None,
+    tipo: str | None = None,
+) -> list[models.Transacao]:
+    consulta = select(models.Transacao)
+    if data_inicio:
+        consulta = consulta.where(models.Transacao.data >= data_inicio)
+    if data_fim:
+        consulta = consulta.where(models.Transacao.data <= data_fim)
+    if categoria_id:
+        consulta = consulta.where(models.Transacao.categoria_id == categoria_id)
+    if tipo:
+        consulta = consulta.where(models.Transacao.tipo == tipo)
+    return list(db.scalars(consulta.order_by(models.Transacao.data.desc())))
 
 
 def obter_transacao(db: Session, transacao_id: int) -> models.Transacao | None:
@@ -55,3 +72,38 @@ def atualizar_transacao(
 def excluir_transacao(db: Session, transacao: models.Transacao) -> None:
     db.delete(transacao)
     db.commit()
+
+def resumo_mensal(db: Session, ano: int, mes: int) -> dict:
+    inicio = date(ano, mes, 1)
+    fim = date(ano + 1, 1, 1) if mes == 12 else date(ano, mes + 1, 1)
+
+    totais = db.execute(
+        select(models.Transacao.tipo, func.sum(models.Transacao.valor))
+        .where(models.Transacao.data >= inicio, models.Transacao.data < fim)
+        .group_by(models.Transacao.tipo)
+    ).all()
+    por_tipo = {tipo: total for tipo, total in totais}
+    receitas = por_tipo.get("receita", 0.0)
+    despesas = por_tipo.get("despesa", 0.0)
+
+    por_categoria = db.execute(
+        select(models.Categoria.nome, func.sum(models.Transacao.valor))
+        .join(models.Transacao)
+        .where(
+            models.Transacao.tipo == "despesa",
+            models.Transacao.data >= inicio,
+            models.Transacao.data < fim,
+        )
+        .group_by(models.Categoria.nome)
+    ).all()
+
+    return {
+        "ano": ano,
+        "mes": mes,
+        "total_receitas": receitas,
+        "total_despesas": despesas,
+        "saldo": receitas - despesas,
+        "despesas_por_categoria": [
+            {"categoria": nome, "total": total} for nome, total in por_categoria
+        ],
+    }
