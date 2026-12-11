@@ -2,6 +2,10 @@
 
 Aplicação web para controle de receitas e despesas pessoais, com API em Python (FastAPI) e interface em HTML, CSS e JavaScript.
 
+**Demonstração online:** https://controle-de-despesas-v9rl.onrender.com
+
+> Hospedado no plano gratuito do Render: a primeira visita após um período parado pode levar cerca de 1 minuto para carregar, e os dados de exemplo são recriados de tempos em tempos.
+
 ![Tela principal](docs/tela-principal.png)
 
 ## Funcionalidades
@@ -15,6 +19,7 @@ Aplicação web para controle de receitas e despesas pessoais, com API em Python
 - Validação dos dados de entrada
 - Testes automatizados com banco de dados em memória
 - Documentação interativa da API gerada automaticamente
+- Deploy online com dados de demonstração
 
 ## Gráficos
 
@@ -52,6 +57,7 @@ Exemplo de arquivo: [`docs/exemplo-extrato.csv`](docs/exemplo-extrato.csv)
 - Pytest
 - HTML, CSS e JavaScript
 - Chart.js
+- Render (hospedagem)
 
 ## Como rodar
 
@@ -72,6 +78,16 @@ uvicorn app.main:app --reload
 ```bash
 python -m pytest -v
 ```
+
+## Deploy
+
+O projeto está publicado no Render, com estas configurações:
+
+- **Build:** `pip install -r requirements.txt`
+- **Start:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Variáveis de ambiente:** `DEMO_DATA=1` (cria dados de exemplo quando o banco está vazio) e `PYTHON_VERSION`
+
+Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é recriado de tempos em tempos e os dados de exemplo voltam sozinhos.
 
 ## Endpoints principais
 
@@ -102,6 +118,7 @@ python -m pytest -v
 │   ├── schemas.py       # validação dos dados
 │   ├── crud.py          # operações no banco
 │   ├── importacao.py    # leitura e validação do CSV
+│   ├── seed.py          # dados de demonstração
 │   └── routes/          # rotas da API
 ├── frontend/            # interface web (HTML, CSS e JS)
 ├── tests/               # testes automatizados
@@ -113,8 +130,8 @@ python -m pytest -v
 
 ## Próximos passos
 
-- Deploy online
 - Detectar transações duplicadas na importação
 - Usar `Decimal` para valores monetários
+- Banco PostgreSQL para guardar os dados online
 - Login de usuários
 - Editar e excluir categorias
