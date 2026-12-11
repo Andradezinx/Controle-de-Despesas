@@ -1,0 +1,232 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  background: #1e3a5f;
+  color: #fff;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+header label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+main {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.card {
+  background: #fff;
+  padding: 16px 20px;
+  border-radius: 10px;
+  border-left: 6px solid #9ca3af;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.card span {
+  display: block;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.card strong {
+  font-size: 1.5rem;
+}
+
+.card.receita { border-color: #16a34a; }
+.card.despesa { border-color: #dc2626; }
+.card.saldo { border-color: #2563eb; }
+
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.painel {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.painel h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.painel h2:not(:first-child) {
+  margin-top: 24px;
+}
+
+form label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+input,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #fff;
+}
+
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button.secundario {
+  background: #6b7280;
+}
+
+button.perigo {
+  background: #dc2626;
+}
+
+button.pequeno {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.botoes {
+  display: flex;
+  gap: 8px;
+}
+
+.linha {
+  display: flex;
+  gap: 8px;
+}
+
+.linha input {
+  margin-top: 0;
+}
+
+.mensagem {
+  min-height: 1.2em;
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  color: #dc2626;
+}
+
+.lista-resumo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-resumo li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.topo-tabela {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.topo-tabela h2 {
+  margin: 0;
+}
+
+.filtros {
+  display: flex;
+  gap: 8px;
+}
+
+.filtros select {
+  margin-top: 0;
+}
+
+.tabela-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+
+th {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.direita {
+  text-align: right;
+}
+
+.valor-receita { color: #16a34a; font-weight: 600; }
+.valor-despesa { color: #dc2626; font-weight: 600; }
+
+td.acoes {
+  display: flex;
+  gap: 6px;
+}
+
+.vazio {
+  text-align: center;
+  color: #6b7280;
+  padding: 24px;
+}

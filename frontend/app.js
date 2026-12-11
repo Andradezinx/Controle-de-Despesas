@@ -1,0 +1,297 @@
+const el = (id) => document.getElementById(id);
+
+let categorias = [];
+let editandoId = null;
+
+// ---------- Utilidades ----------
+const moeda = (v) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const formatarData = (iso) => {
+  const [ano, mes, dia] = iso.split("-");
+  return `${dia}/${mes}/${ano}`;
+};
+
+const doisDigitos = (n) => String(n).padStart(2, "0");
+
+function hoje() {
+  const d = new Date();
+  return `${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}`;
+}
+
+function mostrarMensagem(texto) {
+  el("mensagem").textContent = texto;
+}
+
+async function api(caminho, opcoes = {}) {
+  const resposta = await fetch(caminho, {
+    headers: { "Content-Type": "application/json" },
+    ...opcoes,
+  });
+
+  if (!resposta.ok) {
+    let mensagem = "Não foi possível concluir a operação.";
+    try {
+      const erro = await resposta.json();
+      if (typeof erro.detail === "string") mensagem = erro.detail;
+      else mensagem = "Dados inválidos. Confira os campos.";
+    } catch {
+      // mantém a mensagem padrão
+    }
+    throw new Error(mensagem);
+  }
+
+  return resposta.status === 204 ? null : resposta.json();
+}
+
+function periodoSelecionado() {
+  const [ano, mes] = el("mes").value.split("-").map(Number);
+  const ultimoDia = new Date(ano, mes, 0).getDate();
+  return {
+    ano,
+    mes,
+    inicio: `${ano}-${doisDigitos(mes)}-01`,
+    fim: `${ano}-${doisDigitos(mes)}-${doisDigitos(ultimoDia)}`,
+  };
+}
+
+// ---------- Categorias ----------
+function preencherSelect(select, opcaoVazia) {
+  const valorAtual = select.value;
+  select.replaceChildren();
+
+  if (opcaoVazia) {
+    const vazia = document.createElement("option");
+    vazia.value = "";
+    vazia.textContent = opcaoVazia;
+    select.appendChild(vazia);
+  }
+
+  categorias.forEach((c) => {
+    const opcao = document.createElement("option");
+    opcao.value = c.id;
+    opcao.textContent = c.nome;
+    select.appendChild(opcao);
+  });
+
+  if ([...select.options].some((o) => o.value === valorAtual)) {
+    select.value = valorAtual;
+  }
+}
+
+async function carregarCategorias() {
+  categorias = await api("/categorias/");
+  preencherSelect(el("categoria"));
+  preencherSelect(el("filtro-categoria"), "Todas as categorias");
+}
+
+// ---------- Resumo ----------
+async function carregarResumo() {
+  const { ano, mes } = periodoSelecionado();
+  const resumo = await api(`/transacoes/resumo?ano=${ano}&mes=${mes}`);
+
+  el("total-receitas").textContent = moeda(resumo.total_receitas);
+  el("total-despesas").textContent = moeda(resumo.total_despesas);
+  el("saldo").textContent = moeda(resumo.saldo);
+
+  const lista = el("lista-categorias");
+  lista.replaceChildren();
+
+  if (resumo.despesas_por_categoria.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "Nenhuma despesa neste mês.";
+    lista.appendChild(item);
+    return;
+  }
+
+  resumo.despesas_por_categoria.forEach((c) => {
+    const item = document.createElement("li");
+    const nome = document.createElement("span");
+    const total = document.createElement("strong");
+    nome.textContent = c.categoria;
+    total.textContent = moeda(c.total);
+    item.append(nome, total);
+    lista.appendChild(item);
+  });
+}
+
+// ---------- Transações ----------
+async function carregarTransacoes() {
+  const { inicio, fim } = periodoSelecionado();
+  const params = new URLSearchParams({ data_inicio: inicio, data_fim: fim });
+
+  if (el("filtro-tipo").value) params.set("tipo", el("filtro-tipo").value);
+  if (el("filtro-categoria").value) {
+    params.set("categoria_id", el("filtro-categoria").value);
+  }
+
+  const transacoes = await api(`/transacoes/?${params}`);
+  const corpo = el("tabela");
+  corpo.replaceChildren();
+
+  if (transacoes.length === 0) {
+    const linha = document.createElement("tr");
+    const celula = document.createElement("td");
+    celula.colSpan = 6;
+    celula.className = "vazio";
+    celula.textContent = "Nenhuma transação encontrada.";
+    linha.appendChild(celula);
+    corpo.appendChild(linha);
+    return;
+  }
+
+  const nomesCategorias = Object.fromEntries(categorias.map((c) => [c.id, c.nome]));
+
+  transacoes.forEach((t) => {
+    const linha = document.createElement("tr");
+
+    const celulas = [
+      formatarData(t.data),
+      t.descricao,
+      nomesCategorias[t.categoria_id] ?? "-",
+      t.tipo === "receita" ? "Receita" : "Despesa",
+    ];
+    celulas.forEach((texto) => {
+      const td = document.createElement("td");
+      td.textContent = texto;
+      linha.appendChild(td);
+    });
+
+    const valor = document.createElement("td");
+    valor.className = `direita valor-${t.tipo}`;
+    valor.textContent = (t.tipo === "despesa" ? "- " : "+ ") + moeda(t.valor);
+    linha.appendChild(valor);
+
+    const acoes = document.createElement("td");
+    acoes.className = "acoes";
+
+    const editar = document.createElement("button");
+    editar.textContent = "Editar";
+    editar.className = "pequeno secundario";
+    editar.addEventListener("click", () => iniciarEdicao(t));
+
+    const excluir = document.createElement("button");
+    excluir.textContent = "Excluir";
+    excluir.className = "pequeno perigo";
+    excluir.addEventListener("click", () => excluirTransacao(t));
+
+    acoes.append(editar, excluir);
+    linha.appendChild(acoes);
+    corpo.appendChild(linha);
+  });
+}
+
+async function atualizarTela() {
+  try {
+    await Promise.all([carregarResumo(), carregarTransacoes()]);
+  } catch (erro) {
+    mostrarMensagem(erro.message);
+  }
+}
+
+// ---------- Formulário de transação ----------
+function limparFormulario() {
+  editandoId = null;
+  el("form-transacao").reset();
+  el("data").value = hoje();
+  el("titulo-form").textContent = "Nova transação";
+  el("btn-salvar").textContent = "Salvar";
+  el("btn-cancelar").hidden = true;
+}
+
+function iniciarEdicao(t) {
+  editandoId = t.id;
+  el("descricao").value = t.descricao;
+  el("valor").value = t.valor;
+  el("data").value = t.data;
+  el("tipo").value = t.tipo;
+  el("categoria").value = t.categoria_id;
+  el("titulo-form").textContent = "Editar transação";
+  el("btn-salvar").textContent = "Atualizar";
+  el("btn-cancelar").hidden = false;
+  mostrarMensagem("");
+  el("descricao").focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function salvarTransacao(evento) {
+  evento.preventDefault();
+  mostrarMensagem("");
+
+  const dados = {
+    descricao: el("descricao").value.trim(),
+    valor: parseFloat(el("valor").value),
+    data: el("data").value,
+    tipo: el("tipo").value,
+    categoria_id: parseInt(el("categoria").value, 10),
+  };
+
+  try {
+    if (editandoId) {
+      await api(`/transacoes/${editandoId}`, {
+        method: "PUT",
+        body: JSON.stringify(dados),
+      });
+    } else {
+      await api("/transacoes/", {
+        method: "POST",
+        body: JSON.stringify(dados),
+      });
+    }
+    limparFormulario();
+    await atualizarTela();
+  } catch (erro) {
+    mostrarMensagem(erro.message);
+  }
+}
+
+async function excluirTransacao(t) {
+  if (!confirm(`Excluir "${t.descricao}"?`)) return;
+
+  try {
+    await api(`/transacoes/${t.id}`, { method: "DELETE" });
+    if (editandoId === t.id) limparFormulario();
+    await atualizarTela();
+  } catch (erro) {
+    mostrarMensagem(erro.message);
+  }
+}
+
+// ---------- Formulário de categoria ----------
+async function salvarCategoria(evento) {
+  evento.preventDefault();
+  mostrarMensagem("");
+
+  try {
+    await api("/categorias/", {
+      method: "POST",
+      body: JSON.stringify({ nome: el("nome-categoria").value.trim() }),
+    });
+    el("nome-categoria").value = "";
+    await carregarCategorias();
+  } catch (erro) {
+    mostrarMensagem(erro.message);
+  }
+}
+
+// ---------- Inicialização ----------
+async function iniciar() {
+  el("mes").value = hoje().slice(0, 7);
+  el("data").value = hoje();
+
+  el("form-transacao").addEventListener("submit", salvarTransacao);
+  el("form-categoria").addEventListener("submit", salvarCategoria);
+  el("btn-cancelar").addEventListener("click", limparFormulario);
+  el("mes").addEventListener("change", atualizarTela);
+  el("filtro-tipo").addEventListener("change", carregarTransacoes);
+  el("filtro-categoria").addEventListener("change", carregarTransacoes);
+
+  try {
+    await carregarCategorias();
+    await atualizarTela();
+  } catch (erro) {
+    mostrarMensagem(erro.message);
+  }
+}
+
+iniciar();
