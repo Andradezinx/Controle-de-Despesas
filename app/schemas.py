@@ -59,3 +59,16 @@ class EvolucaoMes(BaseModel):
     mes: int
     receitas: float
     despesas: float
+
+class ImportacaoCSV(BaseModel):
+    conteudo: str = Field(min_length=1, max_length=2_000_000)
+
+
+class ErroImportacao(BaseModel):
+    linha: int
+    motivo: str
+
+
+class ResultadoImportacao(BaseModel):
+    importadas: int
+    erros: list[ErroImportacao]
