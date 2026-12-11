@@ -11,6 +11,8 @@ router = APIRouter(prefix="/categorias", tags=["Categorias"])
 def criar(dados: schemas.CategoriaCreate, db: Session = Depends(get_db)):
     if crud.obter_categoria_por_nome(db, dados.nome):
         raise HTTPException(status_code=400, detail="Categoria já existe")
+    if dados.codigo and crud.obter_categoria_por_codigo(db, dados.codigo):
+        raise HTTPException(status_code=400, detail="Já existe categoria com esse código")
     return crud.criar_categoria(db, dados)
 
 

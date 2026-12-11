@@ -10,10 +10,22 @@ from ..database import get_db
 router = APIRouter(prefix="/transacoes", tags=["Transações"])
 
 
+def _validar_empresa_e_conta(db: Session, dados: schemas.TransacaoCreate) -> None:
+    if dados.empresa_id is not None and not crud.obter_empresa(db, dados.empresa_id):
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    if dados.conta_id is not None:
+        conta = crud.obter_conta(db, dados.conta_id)
+        if not conta:
+            raise HTTPException(status_code=404, detail="Conta não encontrada")
+        if conta.empresa_id != dados.empresa_id:
+            raise HTTPException(status_code=400, detail="A conta não pertence a essa empresa")
+
+
 @router.post("/", response_model=schemas.TransacaoOut, status_code=201)
 def criar(dados: schemas.TransacaoCreate, db: Session = Depends(get_db)):
     if not crud.obter_categoria(db, dados.categoria_id):
         raise HTTPException(status_code=404, detail="Categoria não encontrada")
+    _validar_empresa_e_conta(db, dados)
     return crud.criar_transacao(db, dados)
 
 
@@ -60,6 +72,7 @@ def atualizar(transacao_id: int, dados: schemas.TransacaoCreate, db: Session = D
         raise HTTPException(status_code=404, detail="Transação não encontrada")
     if not crud.obter_categoria(db, dados.categoria_id):
         raise HTTPException(status_code=404, detail="Categoria não encontrada")
+    _validar_empresa_e_conta(db, dados)
     return crud.atualizar_transacao(db, transacao, dados)
 
 

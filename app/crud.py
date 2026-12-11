@@ -6,6 +6,57 @@ from sqlalchemy.orm import Session
 from . import models, schemas
 
 
+# ---------- Empresas e contas ----------
+def criar_empresa(db: Session, dados: schemas.EmpresaCreate) -> models.Empresa:
+    empresa = models.Empresa(**dados.model_dump())
+    db.add(empresa)
+    db.commit()
+    db.refresh(empresa)
+    return empresa
+
+
+def listar_empresas(db: Session) -> list[models.Empresa]:
+    return list(db.scalars(select(models.Empresa).order_by(models.Empresa.nome)))
+
+
+def obter_empresa(db: Session, empresa_id: int) -> models.Empresa | None:
+    return db.get(models.Empresa, empresa_id)
+
+
+def obter_empresa_por_nome(db: Session, nome: str) -> models.Empresa | None:
+    return db.scalar(select(models.Empresa).where(models.Empresa.nome == nome))
+
+
+def criar_conta(db: Session, empresa_id: int, dados: schemas.ContaCreate) -> models.Conta:
+    conta = models.Conta(empresa_id=empresa_id, **dados.model_dump())
+    db.add(conta)
+    db.commit()
+    db.refresh(conta)
+    return conta
+
+
+def listar_contas(db: Session, empresa_id: int) -> list[models.Conta]:
+    return list(
+        db.scalars(
+            select(models.Conta)
+            .where(models.Conta.empresa_id == empresa_id)
+            .order_by(models.Conta.nome)
+        )
+    )
+
+
+def obter_conta(db: Session, conta_id: int) -> models.Conta | None:
+    return db.get(models.Conta, conta_id)
+
+
+def obter_conta_por_nome(db: Session, empresa_id: int, nome: str) -> models.Conta | None:
+    return db.scalar(
+        select(models.Conta).where(
+            models.Conta.empresa_id == empresa_id, models.Conta.nome == nome
+        )
+    )
+
+
 # ---------- Categorias ----------
 def criar_categoria(db: Session, dados: schemas.CategoriaCreate) -> models.Categoria:
     categoria = models.Categoria(**dados.model_dump())
@@ -21,6 +72,10 @@ def listar_categorias(db: Session) -> list[models.Categoria]:
 
 def obter_categoria(db: Session, categoria_id: int) -> models.Categoria | None:
     return db.get(models.Categoria, categoria_id)
+
+
+def obter_categoria_por_codigo(db: Session, codigo: str) -> models.Categoria | None:
+    return db.scalar(select(models.Categoria).where(models.Categoria.codigo == codigo))
 
 
 def obter_categoria_por_nome(db: Session, nome: str) -> models.Categoria | None:

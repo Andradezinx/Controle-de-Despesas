@@ -67,11 +67,14 @@ cd Controle-de-Despesas
 python -m venv venv
 source venv/Scripts/activate   # no Linux/Mac: source venv/bin/activate
 pip install -r requirements.txt
+alembic upgrade head          # cria/atualiza o banco
 uvicorn app.main:app --reload
 ```
 
 - Interface web: http://127.0.0.1:8000
 - Documentação da API: http://127.0.0.1:8000/docs
+
+> Se você já tinha um `despesas.db` de antes do Alembic, rode `alembic stamp 0001` uma vez antes do `alembic upgrade head`.
 
 ## Como rodar os testes
 
@@ -84,7 +87,7 @@ python -m pytest -v
 O projeto está publicado no Render, com estas configurações:
 
 - **Build:** `pip install -r requirements.txt`
-- **Start:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Start:** `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - **Variáveis de ambiente:** `DEMO_DATA=1` (cria dados de exemplo quando o banco está vazio) e `PYTHON_VERSION`
 
 Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é recriado de tempos em tempos e os dados de exemplo voltam sozinhos.

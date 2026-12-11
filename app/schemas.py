@@ -4,8 +4,30 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class EmpresaCreate(BaseModel):
+    nome: str = Field(min_length=1, max_length=100)
+
+
+class EmpresaOut(EmpresaCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+
+class ContaCreate(BaseModel):
+    nome: str = Field(min_length=1, max_length=80)
+    tipo: Literal["banco", "especie"]
+
+
+class ContaOut(ContaCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    empresa_id: int
+
+
 class CategoriaCreate(BaseModel):
     nome: str = Field(min_length=1, max_length=50)
+    codigo: str | None = Field(default=None, min_length=1, max_length=20)
+    grupo_dre: str | None = Field(default=None, min_length=1, max_length=40)
 
 class CategoriaOut(CategoriaCreate):
     model_config = ConfigDict(from_attributes=True)
@@ -17,6 +39,10 @@ class TransacaoCreate(BaseModel):
     data: date
     tipo: Literal["receita", "despesa"]
     categoria_id: int
+    empresa_id: int | None = None
+    conta_id: int | None = None
+    fornecedor: str | None = Field(default=None, max_length=200)
+    historico: str | None = Field(default=None, max_length=100)
 
 class TransacaoOut(TransacaoCreate):
     model_config = ConfigDict(from_attributes=True)

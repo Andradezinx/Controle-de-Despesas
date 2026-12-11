@@ -4,12 +4,11 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from . import models
-from .database import Base, engine
-from .routes import categorias, metas, relatorios, transacoes
+from . import models  # noqa: F401  (registra as tabelas para o Alembic)
+from .routes import categorias, empresas, metas, relatorios, transacoes
 from .seed import popular_dados_demo
 
-Base.metadata.create_all(bind=engine)
+# O esquema do banco é criado e atualizado pelo Alembic: `alembic upgrade head`.
 
 # Só roda online, onde a variável DEMO_DATA=1 está configurada
 if os.getenv("DEMO_DATA") == "1":
@@ -17,6 +16,7 @@ if os.getenv("DEMO_DATA") == "1":
 
 app = FastAPI(title="Controle de Despesas")
 
+app.include_router(empresas.router)
 app.include_router(categorias.router)
 app.include_router(transacoes.router)
 app.include_router(metas.router)
