@@ -1,0 +1,7 @@
+data,descricao,valor,tipo,categoria
+2026-12-01,Salário,3000.00,receita,Salário
+2026-12-03,Supermercado,250.90,despesa,Alimentação
+05/12/2026,Uber,-32.50,,Transporte
+2026-12-07,Cinema,45.00,despesa,Lazer
+2026-12-08,Academia,89.90,despesa,Saúde
+data-errada,Linha com erro,10.00,despesa,Lazer

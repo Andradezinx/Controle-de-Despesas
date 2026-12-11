@@ -124,11 +124,25 @@
         </table>
       </div>
     </section>
+
+    <section class="painel importacao">
+      <h2>Importar extrato (CSV)</h2>
+      <p class="dica">
+        Colunas obrigatórias: data, descricao e valor. Opcionais: tipo e categoria.
+        Salve o arquivo como CSV UTF-8.
+      </p>
+      <form id="form-importacao" class="importar-linha">
+        <input type="file" id="arquivo-csv" accept=".csv,text/csv" required>
+        <button type="submit">Importar</button>
+      </form>
+      <div id="resultado-importacao" class="resultado-importacao" role="status"></div>
+    </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="graficos.js"></script>
   <script src="metas.js"></script>
+  <script src="importacao.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

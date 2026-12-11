@@ -4,7 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from .. import crud, schemas
+from .. import crud, importacao, schemas
 from ..database import get_db
 
 router = APIRouter(prefix="/transacoes", tags=["Transações"])
@@ -15,6 +15,14 @@ def criar(dados: schemas.TransacaoCreate, db: Session = Depends(get_db)):
     if not crud.obter_categoria(db, dados.categoria_id):
         raise HTTPException(status_code=404, detail="Categoria não encontrada")
     return crud.criar_transacao(db, dados)
+
+
+@router.post("/importar", response_model=schemas.ResultadoImportacao)
+def importar(dados: schemas.ImportacaoCSV, db: Session = Depends(get_db)):
+    try:
+        return importacao.importar_csv(db, dados.conteudo)
+    except ValueError as erro:
+        raise HTTPException(status_code=400, detail=str(erro))
 
 
 @router.get("/", response_model=list[schemas.TransacaoOut])
