@@ -10,6 +10,8 @@ Aplicação web para controle de receitas e despesas pessoais, com API em Python
 
 ## Funcionalidades
 
+- Várias empresas: seletor no topo da tela, e cada empresa tem as suas transações, metas, resumos e gráficos
+- Contas por empresa (conta corrente ou espécie) e campos de fornecedor e histórico do banco
 - Cadastro de categorias e de transações (receitas e despesas), com edição e exclusão
 - Filtros de transações por período, categoria e tipo
 - Resumo mensal com total de receitas, despesas, saldo e gastos por categoria
@@ -96,20 +98,24 @@ Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é r
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| POST | `/categorias/` | Cria uma categoria |
+| POST | `/empresas/` | Cria uma empresa |
+| GET | `/empresas/` | Lista as empresas |
+| POST | `/empresas/{id}/contas` | Cria uma conta da empresa |
+| GET | `/empresas/{id}/contas` | Lista as contas da empresa |
+| POST | `/categorias/` | Cria uma categoria (aceita `codigo` e `grupo_dre`) |
 | GET | `/categorias/` | Lista as categorias |
 | POST | `/transacoes/` | Cria uma transação |
-| POST | `/transacoes/importar` | Importa transações de um CSV |
-| GET | `/transacoes/` | Lista transações (filtros: `data_inicio`, `data_fim`, `categoria_id`, `tipo`) |
-| GET | `/transacoes/resumo` | Resumo do mês (parâmetros: `ano` e `mes`) |
+| POST | `/transacoes/importar` | Importa transações de um CSV para a empresa informada (`empresa_id`) |
+| GET | `/transacoes/` | Lista transações da empresa (`empresa_id`; filtros: `data_inicio`, `data_fim`, `categoria_id`, `tipo`) |
+| GET | `/transacoes/resumo` | Resumo do mês (parâmetros: `empresa_id`, `ano` e `mes`) |
 | GET | `/transacoes/{id}` | Busca uma transação |
 | PUT | `/transacoes/{id}` | Atualiza uma transação |
 | DELETE | `/transacoes/{id}` | Exclui uma transação |
 | PUT | `/metas/` | Cria ou atualiza a meta de uma categoria |
-| GET | `/metas/` | Lista as metas |
-| GET | `/metas/status` | Gasto x meta no mês (parâmetros: `ano` e `mes`) |
+| GET | `/metas/` | Lista as metas da empresa (`empresa_id`) |
+| GET | `/metas/status` | Gasto x meta no mês (parâmetros: `empresa_id`, `ano` e `mes`) |
 | DELETE | `/metas/{id}` | Remove uma meta |
-| GET | `/relatorios/evolucao` | Receitas e despesas por mês no ano (parâmetro: `ano`) |
+| GET | `/relatorios/evolucao` | Receitas e despesas por mês no ano (parâmetros: `empresa_id` e `ano`) |
 
 ## Estrutura do projeto
 
@@ -123,6 +129,8 @@ Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é r
 │   ├── importacao.py    # leitura e validação do CSV
 │   ├── seed.py          # dados de demonstração
 │   └── routes/          # rotas da API
+├── alembic/             # migrações do banco
+├── alembic.ini
 ├── frontend/            # interface web (HTML, CSS e JS)
 ├── tests/               # testes automatizados
 ├── docs/                # imagens e CSV de exemplo
@@ -133,6 +141,8 @@ Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é r
 
 ## Próximos passos
 
+- Importação do extrato com sugestão automática de classificação
+- DRE automática, com exportação para Excel e PDF
 - Detectar transações duplicadas na importação
 - Usar `Decimal` para valores monetários
 - Banco PostgreSQL para guardar os dados online

@@ -1,6 +1,8 @@
 async function carregarMetas() {
   const { ano, mes } = periodoSelecionado();
-  const status = await api(`/metas/status?ano=${ano}&mes=${mes}`);
+  const status = await api(
+    `/metas/status?empresa_id=${empresaId}&ano=${ano}&mes=${mes}`
+  );
 
   const lista = document.getElementById("lista-metas");
   lista.replaceChildren();
@@ -60,6 +62,7 @@ async function salvarMeta(evento) {
     await api("/metas/", {
       method: "PUT",
       body: JSON.stringify({
+        empresa_id: empresaId,
         categoria_id: parseInt(document.getElementById("meta-categoria").value, 10),
         valor: parseFloat(document.getElementById("meta-valor").value),
       }),

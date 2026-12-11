@@ -29,3 +29,8 @@ def client():
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+@pytest.fixture()
+def empresa(client):
+    """Cria uma empresa e devolve o id dela."""
+    return client.post("/empresas/", json={"nome": "Empresa Teste"}).json()["id"]

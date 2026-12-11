@@ -13,8 +13,8 @@ let graficoEvolucao = null;
 async function carregarGraficos() {
   const { ano, mes } = periodoSelecionado();
   const [resumo, evolucao] = await Promise.all([
-    api(`/transacoes/resumo?ano=${ano}&mes=${mes}`),
-    api(`/relatorios/evolucao?ano=${ano}`),
+    api(`/transacoes/resumo?empresa_id=${empresaId}&ano=${ano}&mes=${mes}`),
+    api(`/relatorios/evolucao?empresa_id=${empresaId}&ano=${ano}`),
   ]);
   desenharCategorias(resumo.despesas_por_categoria);
   desenharEvolucao(evolucao);

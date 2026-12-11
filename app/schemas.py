@@ -39,7 +39,7 @@ class TransacaoCreate(BaseModel):
     data: date
     tipo: Literal["receita", "despesa"]
     categoria_id: int
-    empresa_id: int | None = None
+    empresa_id: int
     conta_id: int | None = None
     fornecedor: str | None = Field(default=None, max_length=200)
     historico: str | None = Field(default=None, max_length=100)
@@ -61,6 +61,7 @@ class ResumoMensal(BaseModel):
     despesas_por_categoria: list[GastoCategoria]
 
 class MetaCreate(BaseModel):
+    empresa_id: int
     categoria_id: int
     valor: float = Field(gt=0)
 
@@ -87,6 +88,7 @@ class EvolucaoMes(BaseModel):
     despesas: float
 
 class ImportacaoCSV(BaseModel):
+    empresa_id: int
     conteudo: str = Field(min_length=1, max_length=2_000_000)
 
 

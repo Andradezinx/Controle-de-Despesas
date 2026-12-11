@@ -51,8 +51,7 @@ class Transacao(Base):
     data: Mapped[date]
     tipo: Mapped[str] = mapped_column(String(10))  # "receita" ou "despesa"
     categoria_id: Mapped[int] = mapped_column(ForeignKey("categorias.id"))
-    # Etapa 7a: nullable por transição. Na 7b passa a ser obrigatório.
-    empresa_id: Mapped[int | None] = mapped_column(ForeignKey("empresas.id"))
+    empresa_id: Mapped[int] = mapped_column(ForeignKey("empresas.id"))
     conta_id: Mapped[int | None] = mapped_column(ForeignKey("contas.id"))
     fornecedor: Mapped[str | None] = mapped_column(String(200))
     historico: Mapped[str | None] = mapped_column(String(100))
@@ -61,7 +60,11 @@ class Transacao(Base):
 
 class Meta(Base):
     __tablename__ = "metas"
+    __table_args__ = (
+        UniqueConstraint("empresa_id", "categoria_id", name="uq_metas_empresa_categoria"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    categoria_id: Mapped[int] = mapped_column(ForeignKey("categorias.id"), unique=True)
+    empresa_id: Mapped[int] = mapped_column(ForeignKey("empresas.id"))
+    categoria_id: Mapped[int] = mapped_column(ForeignKey("categorias.id"))
     valor: Mapped[float]

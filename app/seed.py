@@ -12,6 +12,10 @@ def popular_dados_demo() -> None:
         if db.scalar(select(func.count()).select_from(models.Categoria)):
             return
 
+        empresa = models.Empresa(nome="Empresa Demo")
+        db.add(empresa)
+        db.flush()
+
         categorias = {}
         for nome in ["Salário", "Alimentação", "Transporte", "Moradia", "Lazer", "Saúde"]:
             categoria = models.Categoria(nome=nome)
@@ -37,10 +41,17 @@ def popular_dados_demo() -> None:
                         data=date(hoje.year, mes, dia),
                         tipo=tipo,
                         categoria_id=categorias[categoria],
+                        empresa_id=empresa.id,
                     )
                 )
 
         for categoria, limite in [("Alimentação", 700), ("Transporte", 400), ("Lazer", 150)]:
-            db.add(models.Meta(categoria_id=categorias[categoria], valor=float(limite)))
+            db.add(
+                models.Meta(
+                    empresa_id=empresa.id,
+                    categoria_id=categorias[categoria],
+                    valor=float(limite),
+                )
+            )
 
         db.commit()

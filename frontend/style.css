@@ -336,3 +336,10 @@ td.acoes {
   padding-left: 20px;
   color: #dc2626;
 }
+
+.controles-topo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}

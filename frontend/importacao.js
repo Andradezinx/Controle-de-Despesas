@@ -42,12 +42,16 @@ async function importarCSV(evento) {
 
   const arquivo = document.getElementById("arquivo-csv").files[0];
   if (!arquivo) return;
+  if (!empresaId) {
+    mostrarErroImportacao("Escolha ou cadastre uma empresa antes de importar.");
+    return;
+  }
 
   try {
     const conteudo = await arquivo.text();
     const resultado = await api("/transacoes/importar", {
       method: "POST",
-      body: JSON.stringify({ conteudo }),
+      body: JSON.stringify({ empresa_id: empresaId, conteudo }),
     });
 
     mostrarResultadoImportacao(resultado.importadas, resultado.erros);

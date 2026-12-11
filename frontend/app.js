@@ -2,6 +2,7 @@ const el = (id) => document.getElementById(id);
 
 let categorias = [];
 let editandoId = null;
+let empresaId = null;
 
 // ---------- Utilidades ----------
 const moeda = (v) =>
@@ -55,6 +56,65 @@ function periodoSelecionado() {
   };
 }
 
+// ---------- Empresas ----------
+async function carregarEmpresas(selecionarId) {
+  const empresas = await api("/empresas/");
+  const select = el("empresa");
+  select.replaceChildren();
+
+  empresas.forEach((e) => {
+    const opcao = document.createElement("option");
+    opcao.value = e.id;
+    opcao.textContent = e.nome;
+    select.appendChild(opcao);
+  });
+
+  if (empresas.length === 0) {
+    empresaId = null;
+    return;
+  }
+
+  const lembrada = selecionarId ?? Number(localStorage.getItem("empresaId"));
+  const existe = empresas.some((e) => e.id === lembrada);
+  empresaId = existe ? lembrada : empresas[0].id;
+  select.value = empresaId;
+}
+
+async function trocarEmpresa() {
+  empresaId = parseInt(el("empresa").value, 10);
+  localStorage.setItem("empresaId", empresaId);
+  limparFormulario();
+  mostrarMensagem("");
+  await atualizarTela();
+}
+
+async function novaEmpresa() {
+  const nome = (prompt("Nome da nova empresa:") || "").trim();
+  if (!nome) return;
+
+  try {
+    const criada = await api("/empresas/", {
+      method: "POST",
+      body: JSON.stringify({ nome }),
+    });
+    await carregarEmpresas(criada.id);
+    localStorage.setItem("empresaId", empresaId);
+    mostrarMensagem("");
+    await atualizarTela();
+  } catch (erro) {
+    mostrarMensagem(erro.message);
+  }
+}
+
+function limparTela() {
+  ["total-receitas", "total-despesas", "saldo"].forEach((id) => {
+    el(id).textContent = moeda(0);
+  });
+  ["lista-categorias", "tabela", "lista-metas"].forEach((id) => {
+    el(id).replaceChildren();
+  });
+}
+
 // ---------- Categorias ----------
 function preencherSelect(select, opcaoVazia) {
   const valorAtual = select.value;
@@ -89,7 +149,9 @@ async function carregarCategorias() {
 // ---------- Resumo ----------
 async function carregarResumo() {
   const { ano, mes } = periodoSelecionado();
-  const resumo = await api(`/transacoes/resumo?ano=${ano}&mes=${mes}`);
+  const resumo = await api(
+    `/transacoes/resumo?empresa_id=${empresaId}&ano=${ano}&mes=${mes}`
+  );
 
   el("total-receitas").textContent = moeda(resumo.total_receitas);
   el("total-despesas").textContent = moeda(resumo.total_despesas);
@@ -119,7 +181,11 @@ async function carregarResumo() {
 // ---------- Transações ----------
 async function carregarTransacoes() {
   const { inicio, fim } = periodoSelecionado();
-  const params = new URLSearchParams({ data_inicio: inicio, data_fim: fim });
+  const params = new URLSearchParams({
+    empresa_id: empresaId,
+    data_inicio: inicio,
+    data_fim: fim,
+  });
 
   if (el("filtro-tipo").value) params.set("tipo", el("filtro-tipo").value);
   if (el("filtro-categoria").value) {
@@ -183,6 +249,12 @@ async function carregarTransacoes() {
 }
 
 async function atualizarTela() {
+  if (!empresaId) {
+    limparTela();
+    mostrarMensagem("Cadastre uma empresa para começar (botão \"+ Nova empresa\").");
+    return;
+  }
+
   try {
     await Promise.all([
       carregarResumo(),
@@ -230,6 +302,7 @@ async function salvarTransacao(evento) {
     data: el("data").value,
     tipo: el("tipo").value,
     categoria_id: parseInt(el("categoria").value, 10),
+    empresa_id: empresaId,
   };
 
   try {
@@ -289,10 +362,13 @@ async function iniciar() {
   el("form-categoria").addEventListener("submit", salvarCategoria);
   el("btn-cancelar").addEventListener("click", limparFormulario);
   el("mes").addEventListener("change", atualizarTela);
+  el("empresa").addEventListener("change", trocarEmpresa);
+  el("btn-nova-empresa").addEventListener("click", novaEmpresa);
   el("filtro-tipo").addEventListener("change", carregarTransacoes);
   el("filtro-categoria").addEventListener("change", carregarTransacoes);
 
   try {
+    await carregarEmpresas();
     await carregarCategorias();
     await atualizarTela();
   } catch (erro) {

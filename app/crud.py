@@ -93,12 +93,13 @@ def criar_transacao(db: Session, dados: schemas.TransacaoCreate) -> models.Trans
 
 def listar_transacoes(
     db: Session,
+    empresa_id: int,
     data_inicio: date | None = None,
     data_fim: date | None = None,
     categoria_id: int | None = None,
     tipo: str | None = None,
 ) -> list[models.Transacao]:
-    consulta = select(models.Transacao)
+    consulta = select(models.Transacao).where(models.Transacao.empresa_id == empresa_id)
     if data_inicio:
         consulta = consulta.where(models.Transacao.data >= data_inicio)
     if data_fim:
@@ -128,13 +129,17 @@ def excluir_transacao(db: Session, transacao: models.Transacao) -> None:
     db.delete(transacao)
     db.commit()
 
-def resumo_mensal(db: Session, ano: int, mes: int) -> dict:
+def resumo_mensal(db: Session, empresa_id: int, ano: int, mes: int) -> dict:
     inicio = date(ano, mes, 1)
     fim = date(ano + 1, 1, 1) if mes == 12 else date(ano, mes + 1, 1)
 
     totais = db.execute(
         select(models.Transacao.tipo, func.sum(models.Transacao.valor))
-        .where(models.Transacao.data >= inicio, models.Transacao.data < fim)
+        .where(
+            models.Transacao.empresa_id == empresa_id,
+            models.Transacao.data >= inicio,
+            models.Transacao.data < fim,
+        )
         .group_by(models.Transacao.tipo)
     ).all()
     por_tipo = {tipo: total for tipo, total in totais}
@@ -145,6 +150,7 @@ def resumo_mensal(db: Session, ano: int, mes: int) -> dict:
         select(models.Categoria.nome, func.sum(models.Transacao.valor))
         .join(models.Transacao)
         .where(
+            models.Transacao.empresa_id == empresa_id,
             models.Transacao.tipo == "despesa",
             models.Transacao.data >= inicio,
             models.Transacao.data < fim,
@@ -166,7 +172,10 @@ def resumo_mensal(db: Session, ano: int, mes: int) -> dict:
 # ---------- Metas ----------
 def salvar_meta(db: Session, dados: schemas.MetaCreate) -> models.Meta:
     meta = db.scalar(
-        select(models.Meta).where(models.Meta.categoria_id == dados.categoria_id)
+        select(models.Meta).where(
+            models.Meta.empresa_id == dados.empresa_id,
+            models.Meta.categoria_id == dados.categoria_id,
+        )
     )
     if meta:
         meta.valor = dados.valor
@@ -178,8 +187,8 @@ def salvar_meta(db: Session, dados: schemas.MetaCreate) -> models.Meta:
     return meta
 
 
-def listar_metas(db: Session) -> list[models.Meta]:
-    return list(db.scalars(select(models.Meta)))
+def listar_metas(db: Session, empresa_id: int) -> list[models.Meta]:
+    return list(db.scalars(select(models.Meta).where(models.Meta.empresa_id == empresa_id)))
 
 
 def obter_meta(db: Session, meta_id: int) -> models.Meta | None:
@@ -191,7 +200,7 @@ def excluir_meta(db: Session, meta: models.Meta) -> None:
     db.commit()
 
 
-def status_metas(db: Session, ano: int, mes: int) -> list[dict]:
+def status_metas(db: Session, empresa_id: int, ano: int, mes: int) -> list[dict]:
     inicio = date(ano, mes, 1)
     fim = date(ano + 1, 1, 1) if mes == 12 else date(ano, mes + 1, 1)
 
@@ -199,6 +208,7 @@ def status_metas(db: Session, ano: int, mes: int) -> list[dict]:
         db.execute(
             select(models.Transacao.categoria_id, func.sum(models.Transacao.valor))
             .where(
+                models.Transacao.empresa_id == empresa_id,
                 models.Transacao.tipo == "despesa",
                 models.Transacao.data >= inicio,
                 models.Transacao.data < fim,
@@ -208,9 +218,9 @@ def status_metas(db: Session, ano: int, mes: int) -> list[dict]:
     )
 
     metas = db.execute(
-        select(models.Meta, models.Categoria.nome).join(
-            models.Categoria, models.Categoria.id == models.Meta.categoria_id
-        )
+        select(models.Meta, models.Categoria.nome)
+        .join(models.Categoria, models.Categoria.id == models.Meta.categoria_id)
+        .where(models.Meta.empresa_id == empresa_id)
     ).all()
 
     resultado = []
@@ -231,9 +241,10 @@ def status_metas(db: Session, ano: int, mes: int) -> list[dict]:
 
 
 # ---------- Relatórios ----------
-def evolucao_anual(db: Session, ano: int) -> list[dict]:
+def evolucao_anual(db: Session, empresa_id: int, ano: int) -> list[dict]:
     transacoes = db.execute(
         select(models.Transacao.data, models.Transacao.tipo, models.Transacao.valor).where(
+            models.Transacao.empresa_id == empresa_id,
             models.Transacao.data >= date(ano, 1, 1),
             models.Transacao.data < date(ano + 1, 1, 1),
         )

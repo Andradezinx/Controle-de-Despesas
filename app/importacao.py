@@ -30,7 +30,7 @@ def _converter_valor(texto: str) -> float:
         raise ValueError("valor inválido")
 
 
-def importar_csv(db: Session, conteudo: str) -> dict:
+def importar_csv(db: Session, empresa_id: int, conteudo: str) -> dict:
     conteudo = conteudo.lstrip("\ufeff")
     primeira_linha = conteudo.splitlines()[0] if conteudo.strip() else ""
     delimitador = ";" if primeira_linha.count(";") > primeira_linha.count(",") else ","
@@ -91,6 +91,7 @@ def importar_csv(db: Session, conteudo: str) -> dict:
                 data=data_transacao,
                 tipo=tipo,
                 categoria_id=categoria_id,
+                empresa_id=empresa_id,
             )
         )
         importadas += 1

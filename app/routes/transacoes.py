@@ -31,30 +31,34 @@ def criar(dados: schemas.TransacaoCreate, db: Session = Depends(get_db)):
 
 @router.post("/importar", response_model=schemas.ResultadoImportacao)
 def importar(dados: schemas.ImportacaoCSV, db: Session = Depends(get_db)):
+    if not crud.obter_empresa(db, dados.empresa_id):
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
     try:
-        return importacao.importar_csv(db, dados.conteudo)
+        return importacao.importar_csv(db, dados.empresa_id, dados.conteudo)
     except ValueError as erro:
         raise HTTPException(status_code=400, detail=str(erro))
 
 
 @router.get("/", response_model=list[schemas.TransacaoOut])
 def listar(
+    empresa_id: int,
     data_inicio: date | None = None,
     data_fim: date | None = None,
     categoria_id: int | None = None,
     tipo: Literal["receita", "despesa"] | None = None,
     db: Session = Depends(get_db),
 ):
-    return crud.listar_transacoes(db, data_inicio, data_fim, categoria_id, tipo)
+    return crud.listar_transacoes(db, empresa_id, data_inicio, data_fim, categoria_id, tipo)
 
 
 @router.get("/resumo", response_model=schemas.ResumoMensal)
 def resumo(
+    empresa_id: int,
     ano: int = Query(ge=2000, le=2100),
     mes: int = Query(ge=1, le=12),
     db: Session = Depends(get_db),
 ):
-    return crud.resumo_mensal(db, ano, mes)
+    return crud.resumo_mensal(db, empresa_id, ano, mes)
 
 
 @router.get("/{transacao_id}", response_model=schemas.TransacaoOut)
