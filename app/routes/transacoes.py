@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import date
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from .. import crud, schemas
@@ -15,8 +18,23 @@ def criar(dados: schemas.TransacaoCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/", response_model=list[schemas.TransacaoOut])
-def listar(db: Session = Depends(get_db)):
-    return crud.listar_transacoes(db)
+def listar(
+    data_inicio: date | None = None,
+    data_fim: date | None = None,
+    categoria_id: int | None = None,
+    tipo: Literal["receita", "despesa"] | None = None,
+    db: Session = Depends(get_db),
+):
+    return crud.listar_transacoes(db, data_inicio, data_fim, categoria_id, tipo)
+
+
+@router.get("/resumo", response_model=schemas.ResumoMensal)
+def resumo(
+    ano: int = Query(ge=2000, le=2100),
+    mes: int = Query(ge=1, le=12),
+    db: Session = Depends(get_db),
+):
+    return crud.resumo_mensal(db, ano, mes)
 
 
 @router.get("/{transacao_id}", response_model=schemas.TransacaoOut)
