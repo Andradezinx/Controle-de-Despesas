@@ -79,6 +79,12 @@ uvicorn app.main:app --reload
 
 > Se você já tinha um `despesas.db` de antes do Alembic, rode `alembic stamp 0001` uma vez antes do `alembic upgrade head`.
 
+Para carregar o catálogo de classificações (códigos como `DESP PES`):
+
+```bash
+python -m app.classificacoes docs/classificacoes.csv
+```
+
 ## Como rodar os testes
 
 ```bash
@@ -103,6 +109,7 @@ Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é r
 | GET | `/empresas/` | Lista as empresas |
 | POST | `/empresas/{id}/contas` | Cria uma conta da empresa |
 | GET | `/empresas/{id}/contas` | Lista as contas da empresa |
+| POST | `/categorias/importar` | Carrega o catálogo de classificações a partir de um CSV (`codigo`, `nome`, `grupo_dre`); rodar de novo atualiza, não duplica |
 | POST | `/categorias/` | Cria uma categoria (aceita `codigo` e `grupo_dre`) |
 | GET | `/categorias/` | Lista as categorias |
 | POST | `/transacoes/` | Cria uma transação |

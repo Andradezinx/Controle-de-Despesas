@@ -137,3 +137,13 @@ class OfxImportacaoOut(BaseModel):
     importadas: int
     duplicadas: int
     avisos: list[str]
+
+
+class ClassificacoesCSV(BaseModel):
+    conteudo: str = Field(min_length=1, max_length=2_000_000)
+
+
+class ResultadoClassificacoes(BaseModel):
+    criadas: int
+    atualizadas: int
+    erros: list[ErroImportacao]

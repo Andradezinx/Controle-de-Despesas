@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from .. import crud, schemas
+from .. import classificacoes, crud, schemas
 from ..database import get_db
 
 router = APIRouter(prefix="/categorias", tags=["Categorias"])
@@ -14,6 +14,15 @@ def criar(dados: schemas.CategoriaCreate, db: Session = Depends(get_db)):
     if dados.codigo and crud.obter_categoria_por_codigo(db, dados.codigo):
         raise HTTPException(status_code=400, detail="Já existe categoria com esse código")
     return crud.criar_categoria(db, dados)
+
+
+@router.post("/importar", response_model=schemas.ResultadoClassificacoes)
+def importar(dados: schemas.ClassificacoesCSV, db: Session = Depends(get_db)):
+    """Carrega o catálogo de classificações (colunas: codigo, nome, grupo_dre)."""
+    try:
+        return classificacoes.carregar_csv(db, dados.conteudo)
+    except classificacoes.CsvInvalido as erro:
+        raise HTTPException(status_code=400, detail=str(erro))
 
 
 @router.get("/", response_model=list[schemas.CategoriaOut])

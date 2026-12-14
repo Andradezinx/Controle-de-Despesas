@@ -5,3 +5,4 @@ despesas.db
 # Dados reais de clientes (nunca no repositório)
 dados-reais/
 *.xlsx
+*.pdf
