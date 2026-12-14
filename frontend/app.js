@@ -84,6 +84,7 @@ async function trocarEmpresa() {
   empresaId = parseInt(el("empresa").value, 10);
   localStorage.setItem("empresaId", empresaId);
   limparFormulario();
+  limparPreviaOfx();
   mostrarMensagem("");
   await atualizarTela();
 }
@@ -99,6 +100,7 @@ async function novaEmpresa() {
     });
     await carregarEmpresas(criada.id);
     localStorage.setItem("empresaId", empresaId);
+    limparPreviaOfx();
     mostrarMensagem("");
     await atualizarTela();
   } catch (erro) {
@@ -110,7 +112,7 @@ function limparTela() {
   ["total-receitas", "total-despesas", "saldo"].forEach((id) => {
     el(id).textContent = moeda(0);
   });
-  ["lista-categorias", "tabela", "lista-metas"].forEach((id) => {
+  ["lista-categorias", "tabela", "lista-metas", "conta-ofx"].forEach((id) => {
     el(id).replaceChildren();
   });
 }
@@ -261,6 +263,7 @@ async function atualizarTela() {
       carregarTransacoes(),
       carregarGraficos(),
       carregarMetas(),
+      carregarContas(),
     ]);
   } catch (erro) {
     mostrarMensagem(erro.message);

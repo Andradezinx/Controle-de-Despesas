@@ -100,3 +100,40 @@ class ErroImportacao(BaseModel):
 class ResultadoImportacao(BaseModel):
     importadas: int
     erros: list[ErroImportacao]
+
+
+class OfxEntrada(BaseModel):
+    empresa_id: int
+    conta_id: int
+    conteudo: str
+
+
+class OfxLancamentoOut(BaseModel):
+    fitid: str
+    data: date
+    valor: float
+    tipo: Literal["receita", "despesa"]
+    descricao: str
+    historico: str | None
+    duplicado: bool
+
+
+class OfxPreviaOut(BaseModel):
+    banco_id: str | None
+    conta_no_arquivo: str | None
+    periodo_inicio: date | None
+    periodo_fim: date | None
+    saldo_final: float | None
+    data_saldo: date | None
+    total_creditos: float
+    total_debitos: float
+    novos: int
+    duplicados: int
+    avisos: list[str]
+    lancamentos: list[OfxLancamentoOut]
+
+
+class OfxImportacaoOut(BaseModel):
+    importadas: int
+    duplicadas: int
+    avisos: list[str]

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from . import models  # noqa: F401  (registra as tabelas para o Alembic)
-from .routes import categorias, empresas, metas, relatorios, transacoes
+from .routes import categorias, empresas, metas, ofx, relatorios, transacoes
 from .seed import popular_dados_demo
 
 # O esquema do banco é criado e atualizado pelo Alembic: `alembic upgrade head`.
@@ -20,6 +20,7 @@ app.include_router(empresas.router)
 app.include_router(categorias.router)
 app.include_router(transacoes.router)
 app.include_router(metas.router)
+app.include_router(ofx.router)
 app.include_router(relatorios.router)
 
 # O front-end continua sendo montado por último

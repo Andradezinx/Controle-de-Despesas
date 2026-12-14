@@ -132,6 +132,21 @@
     </section>
 
     <section class="painel importacao">
+      <h2>Importar extrato do banco (OFX)</h2>
+      <p class="dica">
+        Baixe o extrato no internet banking em formato OFX. Os lançamentos entram na
+        categoria "A classificar", e importar o mesmo arquivo de novo não duplica nada.
+      </p>
+      <form id="form-ofx" class="importar-linha">
+        <select id="conta-ofx" aria-label="Conta do extrato"></select>
+        <button type="button" id="btn-nova-conta" class="pequeno secundario">+ Nova conta</button>
+        <input type="file" id="arquivo-ofx" accept=".ofx,.OFX" required>
+        <button type="submit">Ler arquivo</button>
+      </form>
+      <div id="previa-ofx" class="resultado-importacao" role="status"></div>
+    </section>
+
+    <section class="painel importacao">
       <h2>Importar extrato (CSV)</h2>
       <p class="dica">
         Colunas obrigatórias: data, descricao e valor. Opcionais: tipo e categoria.
@@ -149,6 +164,7 @@
   <script src="graficos.js"></script>
   <script src="metas.js"></script>
   <script src="importacao.js"></script>
+  <script src="ofx.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

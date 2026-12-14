@@ -11,6 +11,7 @@ Aplicação web para controle de receitas e despesas pessoais, com API em Python
 ## Funcionalidades
 
 - Várias empresas: seletor no topo da tela, e cada empresa tem as suas transações, metas, resumos e gráficos
+- Importação de extrato bancário em OFX: prévia antes de gravar, e importar o mesmo arquivo de novo não duplica lançamentos
 - Contas por empresa (conta corrente ou espécie) e campos de fornecedor e histórico do banco
 - Cadastro de categorias e de transações (receitas e despesas), com edição e exclusão
 - Filtros de transações por período, categoria e tipo
@@ -105,6 +106,8 @@ Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é r
 | POST | `/categorias/` | Cria uma categoria (aceita `codigo` e `grupo_dre`) |
 | GET | `/categorias/` | Lista as categorias |
 | POST | `/transacoes/` | Cria uma transação |
+| POST | `/ofx/previa` | Lê um extrato OFX e mostra o que seria importado (não grava) |
+| POST | `/ofx/importar` | Importa o extrato OFX para uma conta da empresa, na categoria "A classificar" |
 | POST | `/transacoes/importar` | Importa transações de um CSV para a empresa informada (`empresa_id`) |
 | GET | `/transacoes/` | Lista transações da empresa (`empresa_id`; filtros: `data_inicio`, `data_fim`, `categoria_id`, `tipo`) |
 | GET | `/transacoes/resumo` | Resumo do mês (parâmetros: `empresa_id`, `ano` e `mes`) |
@@ -141,7 +144,7 @@ Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é r
 
 ## Próximos passos
 
-- Importação do extrato com sugestão automática de classificação
+- Sugestão automática de classificação dos lançamentos importados (Etapa 8b)
 - DRE automática, com exportação para Excel e PDF
 - Detectar transações duplicadas na importação
 - Usar `Decimal` para valores monetários

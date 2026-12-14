@@ -44,6 +44,7 @@ class Categoria(Base):
 
 class Transacao(Base):
     __tablename__ = "transacoes"
+    __table_args__ = (UniqueConstraint("conta_id", "fitid", name="uq_transacoes_conta_fitid"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     descricao: Mapped[str] = mapped_column(String(200))
@@ -55,6 +56,8 @@ class Transacao(Base):
     conta_id: Mapped[int | None] = mapped_column(ForeignKey("contas.id"))
     fornecedor: Mapped[str | None] = mapped_column(String(200))
     historico: Mapped[str | None] = mapped_column(String(100))
+    # Código do lançamento no extrato do banco (FITID do OFX). Impede importar duas vezes.
+    fitid: Mapped[str | None] = mapped_column(String(80))
 
     categoria: Mapped["Categoria"] = relationship(back_populates="transacoes")
 

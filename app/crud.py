@@ -78,6 +78,31 @@ def obter_categoria_por_codigo(db: Session, codigo: str) -> models.Categoria | N
     return db.scalar(select(models.Categoria).where(models.Categoria.codigo == codigo))
 
 
+def obter_ou_criar_categoria(db: Session, nome: str) -> models.Categoria:
+    categoria = obter_categoria_por_nome(db, nome)
+    if categoria is None:
+        categoria = models.Categoria(nome=nome)
+        db.add(categoria)
+        db.flush()
+    return categoria
+
+
+def fitids_existentes(db: Session, conta_id: int, fitids: list[str]) -> set[str]:
+    """Quais desses códigos de extrato já foram importados para a conta."""
+    achados: set[str] = set()
+    for inicio in range(0, len(fitids), 500):  # SQLite limita as variáveis por consulta
+        parte = fitids[inicio : inicio + 500]
+        achados.update(
+            db.scalars(
+                select(models.Transacao.fitid).where(
+                    models.Transacao.conta_id == conta_id,
+                    models.Transacao.fitid.in_(parte),
+                )
+            )
+        )
+    return achados
+
+
 def obter_categoria_por_nome(db: Session, nome: str) -> models.Categoria | None:
     return db.scalar(select(models.Categoria).where(models.Categoria.nome == nome))
 
