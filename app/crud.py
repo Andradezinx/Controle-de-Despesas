@@ -6,6 +6,9 @@ from sqlalchemy.orm import Session
 from . import models, schemas
 
 
+CATEGORIA_PENDENTE = "A classificar"
+
+
 # ---------- Empresas e contas ----------
 def criar_empresa(db: Session, dados: schemas.EmpresaCreate) -> models.Empresa:
     empresa = models.Empresa(**dados.model_dump())
@@ -142,6 +145,44 @@ def listar_transacoes(
     if tipo:
         consulta = consulta.where(models.Transacao.tipo == tipo)
     return list(db.scalars(consulta.order_by(models.Transacao.data.desc())))
+
+
+def listar_pendentes(db: Session, empresa_id: int) -> list[models.Transacao]:
+    """Lançamentos da empresa que ainda estão em "A classificar", de todos os meses."""
+    pendente = obter_categoria_por_nome(db, CATEGORIA_PENDENTE)
+    if pendente is None:
+        return []
+    return list(
+        db.scalars(
+            select(models.Transacao)
+            .where(
+                models.Transacao.empresa_id == empresa_id,
+                models.Transacao.categoria_id == pendente.id,
+            )
+            .order_by(models.Transacao.data, models.Transacao.id)
+        )
+    )
+
+
+def classificar_em_lote(
+    db: Session, empresa_id: int, transacao_ids: list[int], categoria_id: int
+) -> int:
+    """Troca a categoria de várias transações. Só mexe nas que são da empresa informada."""
+    atualizadas = 0
+    ids = list(dict.fromkeys(transacao_ids))
+    for inicio in range(0, len(ids), 500):  # SQLite limita as variáveis por consulta
+        parte = ids[inicio : inicio + 500]
+        transacoes = db.scalars(
+            select(models.Transacao).where(
+                models.Transacao.empresa_id == empresa_id,
+                models.Transacao.id.in_(parte),
+            )
+        )
+        for transacao in transacoes:
+            transacao.categoria_id = categoria_id
+            atualizadas += 1
+    db.commit()
+    return atualizadas
 
 
 def obter_transacao(db: Session, transacao_id: int) -> models.Transacao | None:

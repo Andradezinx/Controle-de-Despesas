@@ -343,3 +343,50 @@ td.acoes {
   flex-wrap: wrap;
   gap: 12px;
 }
+
+input[type="checkbox"] {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+}
+
+.contagem {
+  font-size: 0.9rem;
+  font-weight: normal;
+  color: #6b7280;
+}
+
+.revisao-controles {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.revisao-controles input[type="search"] {
+  flex: 2;
+  min-width: 180px;
+  margin-top: 0;
+}
+
+.revisao-controles select {
+  flex: 2;
+  min-width: 200px;
+  margin-top: 0;
+}
+
+.revisao-lista {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.coluna-marca {
+  width: 32px;
+}
+
+.historico-linha {
+  display: block;
+  font-size: 0.8rem;
+  color: #6b7280;
+}

@@ -112,13 +112,16 @@ function limparTela() {
   ["total-receitas", "total-despesas", "saldo"].forEach((id) => {
     el(id).textContent = moeda(0);
   });
-  ["lista-categorias", "tabela", "lista-metas", "conta-ofx"].forEach((id) => {
+  ["lista-categorias", "tabela", "lista-metas", "conta-ofx", "revisao-tabela", "revisao-contagem"].forEach((id) => {
     el(id).replaceChildren();
   });
 }
 
 // ---------- Categorias ----------
-function preencherSelect(select, opcaoVazia) {
+// Mostra o código curto na frente, como o consultor está acostumado: "DESP PES — DESPESA COM PESSOAL"
+const rotuloCategoria = (c) => (c.codigo ? `${c.codigo} — ${c.nome}` : c.nome);
+
+function preencherSelect(select, opcaoVazia, filtro) {
   const valorAtual = select.value;
   select.replaceChildren();
 
@@ -129,10 +132,10 @@ function preencherSelect(select, opcaoVazia) {
     select.appendChild(vazia);
   }
 
-  categorias.forEach((c) => {
+  (filtro ? categorias.filter(filtro) : categorias).forEach((c) => {
     const opcao = document.createElement("option");
     opcao.value = c.id;
-    opcao.textContent = c.nome;
+    opcao.textContent = rotuloCategoria(c);
     select.appendChild(opcao);
   });
 
@@ -143,7 +146,9 @@ function preencherSelect(select, opcaoVazia) {
 
 async function carregarCategorias() {
   categorias = await api("/categorias/");
+  categorias.sort((a, b) => rotuloCategoria(a).localeCompare(rotuloCategoria(b), "pt-BR"));
   preencherSelect(el("categoria"));
+  preencherSelect(el("revisao-categoria"), "Escolha a classificação", (c) => c.nome !== "A classificar");
   preencherSelect(el("filtro-categoria"), "Todas as categorias");
   preencherSelect(el("meta-categoria"));
 }
@@ -209,7 +214,7 @@ async function carregarTransacoes() {
     return;
   }
 
-  const nomesCategorias = Object.fromEntries(categorias.map((c) => [c.id, c.nome]));
+  const nomesCategorias = Object.fromEntries(categorias.map((c) => [c.id, rotuloCategoria(c)]));
 
   transacoes.forEach((t) => {
     const linha = document.createElement("tr");
@@ -264,6 +269,7 @@ async function atualizarTela() {
       carregarGraficos(),
       carregarMetas(),
       carregarContas(),
+      carregarPendentes(),
     ]);
   } catch (erro) {
     mostrarMensagem(erro.message);

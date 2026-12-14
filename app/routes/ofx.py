@@ -6,7 +6,7 @@ from ..database import get_db
 
 router = APIRouter(prefix="/ofx", tags=["Importação OFX"])
 
-CATEGORIA_PENDENTE = "A classificar"
+CATEGORIA_PENDENTE = crud.CATEGORIA_PENDENTE
 
 
 def _ler(db: Session, dados: schemas.OfxEntrada) -> tuple[ofx.ExtratoOfx, set[str]]:
