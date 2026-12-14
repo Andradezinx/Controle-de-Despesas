@@ -74,6 +74,14 @@ def obter_categoria(db: Session, categoria_id: int) -> models.Categoria | None:
     return db.get(models.Categoria, categoria_id)
 
 
+def criar_categoria_com_codigo(
+    db: Session, nome: str, codigo: str, grupo_dre: str | None
+) -> models.Categoria:
+    categoria = models.Categoria(nome=nome, codigo=codigo, grupo_dre=grupo_dre)
+    db.add(categoria)
+    return categoria
+
+
 def obter_categoria_por_codigo(db: Session, codigo: str) -> models.Categoria | None:
     return db.scalar(select(models.Categoria).where(models.Categoria.codigo == codigo))
 
