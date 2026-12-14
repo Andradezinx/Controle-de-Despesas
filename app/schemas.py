@@ -147,3 +147,13 @@ class ResultadoClassificacoes(BaseModel):
     criadas: int
     atualizadas: int
     erros: list[ErroImportacao]
+
+
+class ClassificarLote(BaseModel):
+    empresa_id: int
+    categoria_id: int
+    transacao_ids: list[int] = Field(min_length=1, max_length=5000)
+
+
+class ResultadoClassificacaoLote(BaseModel):
+    atualizadas: int

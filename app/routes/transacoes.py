@@ -61,6 +61,23 @@ def resumo(
     return crud.resumo_mensal(db, empresa_id, ano, mes)
 
 
+@router.get("/pendentes", response_model=list[schemas.TransacaoOut])
+def pendentes(empresa_id: int, db: Session = Depends(get_db)):
+    return crud.listar_pendentes(db, empresa_id)
+
+
+@router.post("/classificar", response_model=schemas.ResultadoClassificacaoLote)
+def classificar(dados: schemas.ClassificarLote, db: Session = Depends(get_db)):
+    if not crud.obter_empresa(db, dados.empresa_id):
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    if not crud.obter_categoria(db, dados.categoria_id):
+        raise HTTPException(status_code=404, detail="Categoria não encontrada")
+    atualizadas = crud.classificar_em_lote(
+        db, dados.empresa_id, dados.transacao_ids, dados.categoria_id
+    )
+    return schemas.ResultadoClassificacaoLote(atualizadas=atualizadas)
+
+
 @router.get("/{transacao_id}", response_model=schemas.TransacaoOut)
 def obter(transacao_id: int, db: Session = Depends(get_db)):
     transacao = crud.obter_transacao(db, transacao_id)

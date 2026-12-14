@@ -131,6 +131,35 @@
       </div>
     </section>
 
+    <section class="painel">
+      <div class="topo-tabela">
+        <h2>Revisar lançamentos <span id="revisao-contagem" class="contagem"></span></h2>
+      </div>
+      <p class="dica">
+        Lançamentos importados que ainda estão em "A classificar", de todos os meses.
+        Marque as linhas, escolha a classificação e clique em Classificar.
+      </p>
+      <div class="revisao-controles">
+        <input type="search" id="revisao-busca" placeholder="Filtrar pelo texto da descrição" aria-label="Filtrar pelo texto da descrição">
+        <select id="revisao-categoria" aria-label="Classificação"></select>
+        <button type="button" id="btn-classificar">Classificar</button>
+      </div>
+      <div id="revisao-mensagem" class="resultado-importacao" role="status"></div>
+      <div class="tabela-container revisao-lista">
+        <table>
+          <thead>
+            <tr>
+              <th class="coluna-marca"><input type="checkbox" id="revisao-todos" aria-label="Marcar todos os lançamentos visíveis"></th>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th class="direita">Valor</th>
+            </tr>
+          </thead>
+          <tbody id="revisao-tabela"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="painel importacao">
       <h2>Importar extrato do banco (OFX)</h2>
       <p class="dica">
@@ -165,6 +194,7 @@
   <script src="metas.js"></script>
   <script src="importacao.js"></script>
   <script src="ofx.js"></script>
+  <script src="revisao.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
