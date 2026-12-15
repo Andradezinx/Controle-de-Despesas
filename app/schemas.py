@@ -157,3 +157,24 @@ class ClassificarLote(BaseModel):
 
 class ResultadoClassificacaoLote(BaseModel):
     atualizadas: int
+
+
+class SugestaoOut(BaseModel):
+    transacao_id: int
+    categoria_id: int
+    confianca: Literal["alta", "media", "baixa"]
+    motivo: str
+
+
+class SugestoesOut(BaseModel):
+    sugestoes: list[SugestaoOut]
+    ambiguas: int  # histórico contraditório: o sistema prefere não sugerir
+    sem_sugestao: int
+
+
+class AplicarSugestoes(BaseModel):
+    empresa_id: int
+
+
+class ResultadoAplicarSugestoes(BaseModel):
+    aplicadas: int

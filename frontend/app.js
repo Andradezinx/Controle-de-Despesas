@@ -112,7 +112,7 @@ function limparTela() {
   ["total-receitas", "total-despesas", "saldo"].forEach((id) => {
     el(id).textContent = moeda(0);
   });
-  ["lista-categorias", "tabela", "lista-metas", "conta-ofx", "revisao-tabela", "revisao-contagem"].forEach((id) => {
+  ["lista-categorias", "tabela", "lista-metas", "conta-ofx", "revisao-tabela", "revisao-contagem", "revisao-resumo-sugestoes"].forEach((id) => {
     el(id).replaceChildren();
   });
 }

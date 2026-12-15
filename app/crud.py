@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import models, schemas
+from . import models, schemas, sugestoes
 
 
 CATEGORIA_PENDENTE = "A classificar"
@@ -145,6 +145,22 @@ def listar_transacoes(
     if tipo:
         consulta = consulta.where(models.Transacao.tipo == tipo)
     return list(db.scalars(consulta.order_by(models.Transacao.data.desc())))
+
+
+def exemplos_classificados(db: Session, empresa_id: int) -> list["sugestoes.Exemplo"]:
+    """O histórico da empresa: tudo o que já tem classificação de verdade."""
+    consulta = select(models.Transacao).where(models.Transacao.empresa_id == empresa_id)
+    pendente = obter_categoria_por_nome(db, CATEGORIA_PENDENTE)
+    if pendente is not None:
+        consulta = consulta.where(models.Transacao.categoria_id != pendente.id)
+    return [
+        sugestoes.Exemplo(
+            tipo=t.tipo,
+            texto=sugestoes.montar_texto(t.fornecedor, t.historico, t.descricao),
+            categoria_id=t.categoria_id,
+        )
+        for t in db.scalars(consulta)
+    ]
 
 
 def listar_pendentes(db: Session, empresa_id: int) -> list[models.Transacao]:
