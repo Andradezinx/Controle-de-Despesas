@@ -144,6 +144,10 @@
         <select id="revisao-categoria" aria-label="Classificação"></select>
         <button type="button" id="btn-classificar">Classificar</button>
       </div>
+      <div class="revisao-sugestoes">
+        <span id="revisao-resumo-sugestoes" class="dica"></span>
+        <button type="button" id="btn-aplicar-sugestoes" class="secundario" hidden></button>
+      </div>
       <div id="revisao-mensagem" class="resultado-importacao" role="status"></div>
       <div class="tabela-container revisao-lista">
         <table>
@@ -153,6 +157,7 @@
               <th>Data</th>
               <th>Descrição</th>
               <th class="direita">Valor</th>
+              <th>Sugestão</th>
             </tr>
           </thead>
           <tbody id="revisao-tabela"></tbody>

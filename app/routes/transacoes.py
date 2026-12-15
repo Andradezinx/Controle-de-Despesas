@@ -4,7 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from .. import crud, importacao, schemas
+from .. import crud, importacao, schemas, sugestoes
 from ..database import get_db
 
 router = APIRouter(prefix="/transacoes", tags=["Transações"])
@@ -64,6 +64,49 @@ def resumo(
 @router.get("/pendentes", response_model=list[schemas.TransacaoOut])
 def pendentes(empresa_id: int, db: Session = Depends(get_db)):
     return crud.listar_pendentes(db, empresa_id)
+
+
+def _calcular_sugestoes(db: Session, empresa_id: int) -> schemas.SugestoesOut:
+    motor = sugestoes.Motor(crud.exemplos_classificados(db, empresa_id))
+    itens: list[schemas.SugestaoOut] = []
+    ambiguas = sem_sugestao = 0
+    for t in crud.listar_pendentes(db, empresa_id):
+        resultado = motor.sugerir(t.tipo, sugestoes.montar_texto(t.fornecedor, t.historico, t.descricao))
+        if resultado is None:
+            sem_sugestao += 1
+        elif resultado.categoria_id is None:
+            ambiguas += 1
+        else:
+            itens.append(
+                schemas.SugestaoOut(
+                    transacao_id=t.id,
+                    categoria_id=resultado.categoria_id,
+                    confianca=resultado.confianca,
+                    motivo=resultado.motivo,
+                )
+            )
+    return schemas.SugestoesOut(sugestoes=itens, ambiguas=ambiguas, sem_sugestao=sem_sugestao)
+
+
+@router.get("/sugestoes", response_model=schemas.SugestoesOut)
+def sugestoes_de_classificacao(empresa_id: int, db: Session = Depends(get_db)):
+    return _calcular_sugestoes(db, empresa_id)
+
+
+@router.post("/aplicar-sugestoes", response_model=schemas.ResultadoAplicarSugestoes)
+def aplicar_sugestoes(dados: schemas.AplicarSugestoes, db: Session = Depends(get_db)):
+    """Aplica só as sugestões de confiança alta. As demais ficam para revisão manual."""
+    if not crud.obter_empresa(db, dados.empresa_id):
+        raise HTTPException(status_code=404, detail="Empresa não encontrada")
+    por_categoria: dict[int, list[int]] = {}
+    for s in _calcular_sugestoes(db, dados.empresa_id).sugestoes:
+        if s.confianca == "alta":
+            por_categoria.setdefault(s.categoria_id, []).append(s.transacao_id)
+    aplicadas = sum(
+        crud.classificar_em_lote(db, dados.empresa_id, ids, categoria_id)
+        for categoria_id, ids in por_categoria.items()
+    )
+    return schemas.ResultadoAplicarSugestoes(aplicadas=aplicadas)
 
 
 @router.post("/classificar", response_model=schemas.ResultadoClassificacaoLote)

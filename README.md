@@ -13,6 +13,7 @@ Aplicação web para controle de receitas e despesas pessoais, com API em Python
 - Várias empresas: seletor no topo da tela, e cada empresa tem as suas transações, metas, resumos e gráficos
 - Importação de extrato bancário em OFX: prévia antes de gravar, e importar o mesmo arquivo de novo não duplica lançamentos
 - Tela de revisão: lançamentos importados ficam em "A classificar" e são classificados em lote, com filtro por texto
+- Sugestão automática de classificação, só com regras e histórico (mesma descrição, mesmo CPF/CNPJ, palavras recorrentes), com nível de confiança e o motivo de cada sugestão
 - Contas por empresa (conta corrente ou espécie) e campos de fornecedor e histórico do banco
 - Cadastro de categorias e de transações (receitas e despesas), com edição e exclusão
 - Filtros de transações por período, categoria e tipo
@@ -117,6 +118,8 @@ Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é r
 | POST | `/ofx/previa` | Lê um extrato OFX e mostra o que seria importado (não grava) |
 | POST | `/ofx/importar` | Importa o extrato OFX para uma conta da empresa, na categoria "A classificar" |
 | GET | `/transacoes/pendentes` | Lançamentos da empresa ainda em "A classificar" (`empresa_id`) |
+| GET | `/transacoes/sugestoes` | Sugestões de classificação para os lançamentos pendentes (`empresa_id`) |
+| POST | `/transacoes/aplicar-sugestoes` | Aplica só as sugestões de alta confiança |
 | POST | `/transacoes/classificar` | Classifica vários lançamentos de uma vez (`empresa_id`, `categoria_id`, `transacao_ids`) |
 | POST | `/transacoes/importar` | Importa transações de um CSV para a empresa informada (`empresa_id`) |
 | GET | `/transacoes/` | Lista transações da empresa (`empresa_id`; filtros: `data_inicio`, `data_fim`, `categoria_id`, `tipo`) |
@@ -154,7 +157,6 @@ Como o plano gratuito não guarda arquivos entre reinícios, o banco SQLite é r
 
 ## Próximos passos
 
-- Sugestão automática de classificação na tela de revisão, aprendendo com o que já foi classificado
 - DRE automática, com exportação para Excel e PDF
 - Detectar transações duplicadas na importação
 - Usar `Decimal` para valores monetários

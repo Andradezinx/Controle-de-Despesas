@@ -1,6 +1,9 @@
 // Revisão dos lançamentos "A classificar": marcar várias linhas e classificar de uma vez.
 let pendentes = [];
+let sugestoes = { sugestoes: [], ambiguas: 0, sem_sugestao: 0 };
+const sugestaoPorId = new Map(); // id do lançamento -> sugestão do sistema
 const marcados = new Set(); // ids marcados pelo usuário
+const NOME_CONFIANCA = { alta: "Alta confiança", media: "Confiança média", baixa: "Confiança baixa" };
 
 function mensagemRevisao(texto, classe) {
   const area = el("revisao-mensagem");
@@ -28,6 +31,49 @@ function atualizarBotaoClassificar() {
   el("btn-classificar").textContent = n > 0 ? `Classificar (${n})` : "Classificar";
 }
 
+function desenharResumoSugestoes() {
+  const altas = sugestoes.sugestoes.filter((s) => s.confianca === "alta").length;
+  const total = sugestoes.sugestoes.length;
+  const resumo = el("revisao-resumo-sugestoes");
+  const botao = el("btn-aplicar-sugestoes");
+
+  if (pendentes.length === 0) {
+    resumo.textContent = "";
+    botao.hidden = true;
+    return;
+  }
+  const partes = [`${total} com sugestão (${altas} de alta confiança)`];
+  if (sugestoes.ambiguas > 0) {
+    partes.push(`${sugestoes.ambiguas} com histórico contraditório, sem sugestão`);
+  }
+  partes.push(`${sugestoes.sem_sugestao} sem pista`);
+  resumo.textContent = partes.join(" · ");
+
+  botao.hidden = altas === 0;
+  botao.textContent = `Aplicar as ${altas} de alta confiança`;
+}
+
+function celulaSugestao(t) {
+  const td = document.createElement("td");
+  const s = sugestaoPorId.get(t.id);
+  if (!s) return td;
+
+  const categoria = categorias.find((c) => c.id === s.categoria_id);
+  const chip = document.createElement("span");
+  chip.className = `sugestao confianca-${s.confianca}`;
+  chip.textContent = categoria ? rotuloCategoria(categoria) : "?";
+  chip.title = `${NOME_CONFIANCA[s.confianca]}: ${s.motivo}`;
+
+  const aceitar = document.createElement("button");
+  aceitar.type = "button";
+  aceitar.className = "pequeno secundario";
+  aceitar.textContent = "Aceitar";
+  aceitar.addEventListener("click", () => aceitarSugestao(t, s));
+
+  td.append(chip, aceitar);
+  return td;
+}
+
 function desenharPendentes() {
   const corpo = el("revisao-tabela");
   corpo.replaceChildren();
@@ -39,7 +85,7 @@ function desenharPendentes() {
   if (visiveis.length === 0) {
     const linha = document.createElement("tr");
     const celula = document.createElement("td");
-    celula.colSpan = 4;
+    celula.colSpan = 5;
     celula.className = "vazio";
     celula.textContent =
       pendentes.length === 0
@@ -86,13 +132,20 @@ function desenharPendentes() {
     valor.textContent = (t.tipo === "despesa" ? "- " : "+ ") + moeda(t.valor);
     linha.appendChild(valor);
 
+    linha.appendChild(celulaSugestao(t));
     corpo.appendChild(linha);
   });
   atualizarBotaoClassificar();
 }
 
 async function carregarPendentes() {
-  pendentes = await api(`/transacoes/pendentes?empresa_id=${empresaId}`);
+  [pendentes, sugestoes] = await Promise.all([
+    api(`/transacoes/pendentes?empresa_id=${empresaId}`),
+    api(`/transacoes/sugestoes?empresa_id=${empresaId}`),
+  ]);
+  sugestaoPorId.clear();
+  sugestoes.sugestoes.forEach((s) => sugestaoPorId.set(s.transacao_id, s));
+  desenharResumoSugestoes();
   const existentes = new Set(pendentes.map((t) => t.id));
   [...marcados].forEach((id) => {
     if (!existentes.has(id)) marcados.delete(id);
@@ -143,6 +196,40 @@ async function classificarMarcados() {
   }
 }
 
+async function aceitarSugestao(t, s) {
+  mensagemRevisao("");
+  try {
+    await api("/transacoes/classificar", {
+      method: "POST",
+      body: JSON.stringify({
+        empresa_id: empresaId,
+        categoria_id: s.categoria_id,
+        transacao_ids: [t.id],
+      }),
+    });
+    marcados.delete(t.id);
+    await atualizarTela();
+    mensagemRevisao("Sugestão aceita.", "ok");
+  } catch (erro) {
+    mensagemRevisao(erro.message, "erro");
+  }
+}
+
+async function aplicarSugestoesAltas() {
+  mensagemRevisao("");
+  try {
+    const resultado = await api("/transacoes/aplicar-sugestoes", {
+      method: "POST",
+      body: JSON.stringify({ empresa_id: empresaId }),
+    });
+    await atualizarTela();
+    mensagemRevisao(`${resultado.aplicadas} lançamento(s) classificado(s) pelas sugestões.`, "ok");
+  } catch (erro) {
+    mensagemRevisao(erro.message, "erro");
+  }
+}
+
+document.getElementById("btn-aplicar-sugestoes").addEventListener("click", aplicarSugestoesAltas);
 document.getElementById("revisao-busca").addEventListener("input", () => {
   mensagemRevisao("");
   desenharPendentes();
