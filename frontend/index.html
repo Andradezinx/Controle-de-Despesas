@@ -3,14 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#4f46e5">
   <title>Controle de Despesas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='13' font-weight='700' text-anchor='middle' fill='white'%3ER$%3C/text%3E%3C/svg%3E">
+  <script>
+    // Define o tema antes de a página aparecer, para não piscar o claro antes do escuro
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem("tema"); } catch (e) {}
+      if (tema !== "dark" && tema !== "light") {
+        tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.tema = tema;
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="topo">
   <header>
     <div class="cabecalho">
-      <h1>Controle de Despesas</h1>
+      <h1 class="marca">Controle de Despesas</h1>
       <div class="controles-topo">
         <label>Empresa
           <select id="empresa"></select>
@@ -20,21 +34,36 @@
           <input type="month" id="mes">
         </label>
       </div>
+      <button type="button" id="btn-tema" class="icone-botao" aria-label="Alternar entre tema claro e escuro" title="Alternar tema">
+        <svg class="icone icone-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icone icone-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
     </div>
   </header>
+  <nav class="secoes" aria-label="Seções da página">
+    <a href="#resumo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg><span>Resumo</span></a>
+    <a href="#transacoes"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Transações</span></a>
+    <a href="#revisao"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Revisão</span></a>
+    <a href="#importar"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importar</span></a>
+    <a href="#metas"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Metas</span></a>
+  </nav>
+  </div>
 
   <main>
-    <section class="cards">
+    <section class="cards" id="resumo">
       <div class="card receita">
-        <span>Receitas</span>
+        <span class="card-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></span>
+        <span class="card-rotulo">Receitas</span>
         <strong id="total-receitas">R$ 0,00</strong>
       </div>
       <div class="card despesa">
-        <span>Despesas</span>
+        <span class="card-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 18l-9.5-9.5-5 5L1 6"/><path d="M17 18h6v-6"/></svg></span>
+        <span class="card-rotulo">Despesas</span>
         <strong id="total-despesas">R$ 0,00</strong>
       </div>
       <div class="card saldo">
-        <span>Saldo</span>
+        <span class="card-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>
+        <span class="card-rotulo">Saldo</span>
         <strong id="saldo">R$ 0,00</strong>
       </div>
     </section>
@@ -94,7 +123,7 @@
       </section>
     </div>
 
-    <section class="painel metas">
+    <section class="painel metas" id="metas">
       <h2>Metas mensais de gasto</h2>
       <form id="form-meta" class="linha">
         <select id="meta-categoria" required></select>
@@ -104,7 +133,7 @@
       <ul id="lista-metas" class="lista-metas"></ul>
     </section>
 
-    <section class="painel">
+    <section class="painel" id="transacoes">
       <div class="topo-tabela">
         <h2>Transações do mês</h2>
         <div class="filtros">
@@ -134,7 +163,7 @@
       </div>
     </section>
 
-    <section class="painel">
+    <section class="painel" id="revisao">
       <div class="topo-tabela">
         <h2>Revisar lançamentos <span id="revisao-contagem" class="contagem"></span></h2>
       </div>
@@ -168,7 +197,7 @@
       </div>
     </section>
 
-    <section class="painel importacao">
+    <section class="painel importacao" id="importar">
       <h2>Importar extrato do banco (OFX)</h2>
       <p class="dica">
         Baixe o extrato no internet banking em formato OFX. Os lançamentos entram na
@@ -198,6 +227,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="tema.js"></script>
   <script src="graficos.js"></script>
   <script src="metas.js"></script>
   <script src="importacao.js"></script>

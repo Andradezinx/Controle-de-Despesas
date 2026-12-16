@@ -10,6 +10,7 @@ Aplicação web para controle de receitas e despesas pessoais, com API em Python
 
 ## Funcionalidades
 
+- Interface responsiva (computador e celular), com tema claro e escuro e navegação entre as seções
 - Várias empresas: seletor no topo da tela, e cada empresa tem as suas transações, metas, resumos e gráficos
 - Importação de extrato bancário em OFX: prévia antes de gravar, e importar o mesmo arquivo de novo não duplica lançamentos
 - Tela de revisão: lançamentos importados ficam em "A classificar" e são classificados em lote, com filtro por texto
