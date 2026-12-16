@@ -57,6 +57,7 @@ function celulaSugestao(t) {
   const td = document.createElement("td");
   const s = sugestaoPorId.get(t.id);
   if (!s) return td;
+  td.dataset.label = "Sugestão";
 
   const categoria = categorias.find((c) => c.id === s.categoria_id);
   const chip = document.createElement("span");
@@ -114,21 +115,26 @@ function desenharPendentes() {
     linha.appendChild(marca);
 
     const data = document.createElement("td");
+    data.dataset.label = "Data";
     data.textContent = formatarData(t.data);
     linha.appendChild(data);
 
     const descricao = document.createElement("td");
-    descricao.textContent = t.descricao;
+    descricao.dataset.label = "Descrição";
+    const bloco = document.createElement("div");
+    bloco.textContent = t.descricao;
     if (t.historico) {
       const historico = document.createElement("span");
       historico.className = "historico-linha";
       historico.textContent = t.historico;
-      descricao.appendChild(historico);
+      bloco.appendChild(historico);
     }
+    descricao.appendChild(bloco);
     linha.appendChild(descricao);
 
     const valor = document.createElement("td");
     valor.className = `direita valor-${t.tipo}`;
+    valor.dataset.label = "Valor";
     valor.textContent = (t.tipo === "despesa" ? "- " : "+ ") + moeda(t.valor);
     linha.appendChild(valor);
 
