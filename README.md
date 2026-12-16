@@ -6,7 +6,7 @@ Aplicação web para controle de receitas e despesas pessoais, com API em Python
 
 > Hospedado no plano gratuito do Render: a primeira visita após um período parado pode levar cerca de 1 minuto para carregar, e os dados de exemplo são recriados de tempos em tempos.
 
-![Tela principal](docs/tela-principal.png)
+![Tela principal](docs/tela-principal-atualizada.png)
 
 ## Funcionalidades
 
@@ -29,13 +29,13 @@ Aplicação web para controle de receitas e despesas pessoais, com API em Python
 
 ## Gráficos
 
-![Gráficos](docs/graficos.png)
+![Gráficos](docs/graficos-atualizados.png)
 
 Gráfico de rosca com os gastos por categoria no mês selecionado e gráfico de barras com receitas e despesas de cada mês do ano.
 
 ## Metas de gasto e importação de extrato
 
-![Metas e importação de extrato](docs/metas-extratos.png)
+![Metas e importação de extrato](docs/metas-extratos-atualizados.png)
 
 ### Metas
 
