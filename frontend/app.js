@@ -225,14 +225,17 @@ async function carregarTransacoes() {
       nomesCategorias[t.categoria_id] ?? "-",
       t.tipo === "receita" ? "Receita" : "Despesa",
     ];
-    celulas.forEach((texto) => {
+    const rotulos = ["Data", "Descrição", "Categoria", "Tipo"];
+    celulas.forEach((texto, i) => {
       const td = document.createElement("td");
+      td.dataset.label = rotulos[i];
       td.textContent = texto;
       linha.appendChild(td);
     });
 
     const valor = document.createElement("td");
     valor.className = `direita valor-${t.tipo}`;
+    valor.dataset.label = "Valor";
     valor.textContent = (t.tipo === "despesa" ? "- " : "+ ") + moeda(t.valor);
     linha.appendChild(valor);
 
