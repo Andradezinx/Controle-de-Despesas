@@ -229,7 +229,14 @@ async function carregarTransacoes() {
     celulas.forEach((texto, i) => {
       const td = document.createElement("td");
       td.dataset.label = rotulos[i];
-      td.textContent = texto;
+      if (i === 3) {
+        const selo = document.createElement("span");
+        selo.className = `selo selo-${t.tipo}`;
+        selo.textContent = texto;
+        td.appendChild(selo);
+      } else {
+        td.textContent = texto;
+      }
       linha.appendChild(td);
     });
 

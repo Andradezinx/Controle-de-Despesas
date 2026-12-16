@@ -9,6 +9,23 @@ const NOMES_MESES = [
 
 let graficoCategorias = null;
 let graficoEvolucao = null;
+let dadosCategorias = null;
+let dadosEvolucao = null;
+
+const cssVar = (nome) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+
+// Texto, linhas e fatias seguem o tema atual (claro ou escuro)
+function aplicarTemaNosGraficos() {
+  Chart.defaults.color = cssVar("--texto-suave");
+  Chart.defaults.borderColor = cssVar("--borda");
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+}
+
+function redesenharGraficos() {
+  if (typeof Chart === "undefined") return;
+  if (dadosCategorias) desenharCategorias(dadosCategorias);
+  if (dadosEvolucao) desenharEvolucao(dadosEvolucao);
+}
 
 async function carregarGraficos() {
   const { ano, mes } = periodoSelecionado();
@@ -16,8 +33,10 @@ async function carregarGraficos() {
     api(`/transacoes/resumo?empresa_id=${empresaId}&ano=${ano}&mes=${mes}`),
     api(`/relatorios/evolucao?empresa_id=${empresaId}&ano=${ano}`),
   ]);
-  desenharCategorias(resumo.despesas_por_categoria);
-  desenharEvolucao(evolucao);
+  dadosCategorias = resumo.despesas_por_categoria;
+  dadosEvolucao = evolucao;
+  desenharCategorias(dadosCategorias);
+  desenharEvolucao(dadosEvolucao);
 }
 
 function desenharCategorias(dados) {
@@ -27,6 +46,7 @@ function desenharCategorias(dados) {
   document.getElementById("grafico-categorias-vazio").hidden = dados.length > 0;
   if (dados.length === 0) return;
 
+  aplicarTemaNosGraficos();
   graficoCategorias = new Chart(document.getElementById("grafico-categorias"), {
     type: "doughnut",
     data: {
@@ -35,6 +55,8 @@ function desenharCategorias(dados) {
         {
           data: dados.map((d) => d.total),
           backgroundColor: dados.map((_, i) => CORES[i % CORES.length]),
+          borderColor: cssVar("--superficie"),
+          borderWidth: 3,
         },
       ],
     },
@@ -55,6 +77,7 @@ function desenharCategorias(dados) {
 function desenharEvolucao(dados) {
   if (graficoEvolucao) graficoEvolucao.destroy();
 
+  aplicarTemaNosGraficos();
   graficoEvolucao = new Chart(document.getElementById("grafico-evolucao"), {
     type: "bar",
     data: {
@@ -63,12 +86,14 @@ function desenharEvolucao(dados) {
         {
           label: "Receitas",
           data: dados.map((d) => d.receitas),
-          backgroundColor: "#16a34a",
+          backgroundColor: cssVar("--receita"),
+          borderRadius: 6,
         },
         {
           label: "Despesas",
           data: dados.map((d) => d.despesas),
-          backgroundColor: "#dc2626",
+          backgroundColor: cssVar("--despesa"),
+          borderRadius: 6,
         },
       ],
     },
